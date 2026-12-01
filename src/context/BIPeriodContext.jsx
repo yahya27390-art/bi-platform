@@ -16,9 +16,9 @@ export function BIPeriodProvider({ children }) {
     }
   });
 
-  // Default to October 2026 (The newly audited month with authentic proof documents)
+  // Default to November 2026 (The newly audited month with authentic proof documents)
   const [periodId, setPeriodId] = useState(() => {
-    return localStorage.getItem(STORAGE_KEY_ACTIVE) || 'p-2026-10';
+    return localStorage.getItem(STORAGE_KEY_ACTIVE) || 'p-2026-11';
   });
 
   const handleSetPeriod = useCallback((newPeriodId) => {
@@ -32,11 +32,11 @@ export function BIPeriodProvider({ children }) {
   const periods = React.useMemo(() => {
     const basePeriods = MOCK_PERIODS.map(p => ({
       ...p,
-      labelAr: p.id === 'p-2026-10' ? 'أكتوبر 2026 (المعتمد بالفواتير)' : (p.id === 'p-2026-09' ? 'سبتمبر 2026 (المعتمد بالفواتير)' : (p.id === 'p-2026-08' ? 'أغسطس 2026 (المعتمد بالفواتير)' : p.label)),
-      isAudited: p.id === 'p-2026-10' || p.id === 'p-2026-09' || p.id === 'p-2026-08',
+      labelAr: p.id === 'p-2026-11' ? 'نوفمبر 2026 (المعتمد بالفواتير)' : (p.id === 'p-2026-10' ? 'أكتوبر 2026 (المعتمد بالفواتير)' : (p.id === 'p-2026-09' ? 'سبتمبر 2026 (المعتمد بالفواتير)' : (p.id === 'p-2026-08' ? 'أغسطس 2026 (المعتمد بالفواتير)' : p.label))),
+      isAudited: ['p-2026-11', 'p-2026-10', 'p-2026-09', 'p-2026-08'].includes(p.id),
       isLiveApi: false,
-      status: (p.id === 'p-2026-10' || p.id === 'p-2026-09' || p.id === 'p-2026-08') ? 'audited' : 'closed',
-      target: p.id === 'p-2026-10' ? 800000 : (p.id === 'p-2026-09' ? 850000 : (p.id === 'p-2026-08' ? 800000 : 750000)),
+      status: ['p-2026-11', 'p-2026-10', 'p-2026-09', 'p-2026-08'].includes(p.id) ? 'audited' : 'closed',
+      target: p.id === 'p-2026-11' ? 800000 : (p.id === 'p-2026-10' ? 800000 : (p.id === 'p-2026-09' ? 850000 : (p.id === 'p-2026-08' ? 800000 : 750000))),
       opex: {
         salaries: 60000,
         facilities: 20000,
@@ -79,7 +79,7 @@ export function BIPeriodProvider({ children }) {
   }, [customPeriods]);
 
   const activePeriodObj = React.useMemo(() => {
-    return periods.find(p => p.id === periodId) || periods.find(p => p.id === 'p-2026-08') || periods[0];
+    return periods.find(p => p.id === periodId) || periods[0];
   }, [periods, periodId]);
 
   // Method to initialize and launch a new operating month
@@ -169,10 +169,10 @@ export function useCurrentPeriod() {
   const context = useContext(BIPeriodContext);
   if (!context) {
     return {
-      periodId: 'p-2026-08',
+      periodId: 'p-2026-11',
       setPeriodId: () => {},
       periods: MOCK_PERIODS,
-      activePeriodObj: MOCK_PERIODS.find(p => p.id === 'p-2026-08'),
+      activePeriodObj: MOCK_PERIODS[0],
       initializeNewPeriod: () => {},
     };
   }

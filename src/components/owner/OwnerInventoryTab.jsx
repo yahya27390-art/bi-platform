@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import {
   Package,
   Clock,
@@ -13,7 +14,9 @@ import {
   TrendingUp,
   ShieldAlert,
   Boxes,
-  Sparkles
+  Sparkles,
+  FileText,
+  ArrowLeftRight
 } from 'lucide-react';
 import { REAL_ALL_PARTS, REAL_INVENTORY_STATS } from '../../data/realInventoryData';
 import { formatNum } from '../../lib/kpiEngine';
@@ -27,6 +30,7 @@ const BRAND_FILTERS = [
 ];
 
 export default function OwnerInventoryTab({ viewMode = 'mobile' }) {
+  const [activeSheet, setActiveSheet] = useState('summary'); // 'summary' | 'warehouses' | 'stagnant'
   const [activeSubView, setActiveSubView] = useState('stagnant'); // 'stagnant' | 'categories' | 'top_moving'
   const [search, setSearch] = useState('');
   const [brandFilter, setBrandFilter] = useState('all');
@@ -102,103 +106,232 @@ export default function OwnerInventoryTab({ viewMode = 'mobile' }) {
   return (
     <div className="space-y-4 pb-2" dir="rtl">
 
-      {/* ── Executive Inventory Header ── */}
-      <div className="bg-gradient-to-l from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-4 text-white shadow-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-400/30 flex items-center justify-center text-2xl text-amber-400 shrink-0">
-              📦
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-black text-base text-white">تقرير تقييم وحركة المخزون بالمستودعات</h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  تقرير رسمي معتمد
-                </span>
+      {/* ── Interactive Paper Ledger Flip-Cards (دفتر الجرد الورقي التفاعلي) ── */}
+      <div className="relative pb-2">
+        {/* Stacked paper depth layers underneath */}
+        <div className="pointer-events-none absolute bottom-0.5 inset-x-4 h-3 rounded-b-3xl bg-white/75 border border-slate-200/80 shadow-xs" />
+        <div className="pointer-events-none absolute -bottom-0.5 inset-x-7 h-2 rounded-b-3xl bg-slate-100/90 border border-slate-200/60" />
+
+        <div className="relative bg-[#FFFEFA] border border-slate-200/90 rounded-3xl shadow-[0_14px_34px_-12px_rgba(15,23,42,0.16)] overflow-hidden">
+          {/* Top Ledger Binding Strip */}
+          <div className="h-1.5 bg-gradient-to-l from-[#0A192F] via-[#1E3A5F] to-amber-500" />
+
+          <div className="p-4 sm:p-5 space-y-3.5">
+            {/* Ledger Header: Title + Official Stamp */}
+            <div className="flex items-start justify-between gap-2 border-b border-dashed border-slate-200 pb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-[#0A192F] text-amber-400 flex items-center justify-center shrink-0 shadow-xs">
+                  <Package className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="font-black text-sm sm:text-base text-[#0F172A] leading-snug">
+                    دفتر الجرد وتقييم المخزون
+                  </h2>
+                  <p className="text-[11px] text-slate-500 font-bold truncate">
+                    {formatNum(REAL_INVENTORY_STATS.totalSKUs)} صنف · جرد معتمد حتى 21/09/2026
+                  </p>
+                </div>
               </div>
-              <p className="text-slate-300 text-xs">
-                {formatNum(REAL_INVENTORY_STATS.totalSKUs)} صنف — جرد المخازن الثلاثة والتكلفة حتى 21/09/2026
-              </p>
-            </div>
-          </div>
 
-          <a
-            href="/evidence/official_warehouse_cost_sep2026.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-bold transition-all shrink-0"
-          >
-            <span>عرض دفتر الجرد الرسمي (277 صفحة PDF)</span>
-            <span className="text-[10px] opacity-75">↗</span>
-          </a>
-        </div>
+              <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                معتمد ✓
+              </span>
+            </div>
 
-        {/* 4 Strategic Financial & Inventory Indicators */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          <div className="bg-white/10 rounded-xl p-2.5 text-center border border-white/10">
-            <div className="text-[10px] text-slate-300">إجمالي قيمة التكلفة</div>
-            <div className="font-black text-sm sm:text-base font-mono text-amber-300">
-              {formatNum(Math.round(REAL_INVENTORY_STATS.totalValuation))} <span className="text-[10px]">ر.س</span>
+            {/* Paper Sheet Selector Pills */}
+            <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/70">
+              {[
+                { id: 'summary', label: '1. الملخص العام' },
+                { id: 'warehouses', label: '2. المستودعات (3)' },
+                { id: 'stagnant', label: '3. الراكد والـ PDF' },
+              ].map((sheet) => {
+                const isSelected = activeSheet === sheet.id;
+                return (
+                  <button
+                    key={sheet.id}
+                    type="button"
+                    onClick={() => setActiveSheet(sheet.id)}
+                    className={`relative flex-1 py-1.5 px-2 rounded-xl text-[11px] font-black transition-colors ${
+                      isSelected ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="owner-ledger-sheet-pill"
+                        transition={{ type: 'spring', stiffness: 480, damping: 32 }}
+                        className="absolute inset-0 rounded-xl bg-[#0A192F] shadow-xs"
+                      />
+                    )}
+                    <span className="relative z-10">{sheet.label}</span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="text-[9px] text-slate-400">إجمالي رأس مال البضاعة</div>
-          </div>
 
-          <div className="bg-white/10 rounded-xl p-2.5 text-center border border-white/10">
-            <div className="text-[10px] text-slate-300">الرصيد الكلي المتوفر</div>
-            <div className="font-black text-sm sm:text-base font-mono text-emerald-300">
-              {formatNum(REAL_INVENTORY_STATS.totalBalance)}
-            </div>
-            <div className="text-[9px] text-slate-400">قطعة بـ 3 مستودعات</div>
-          </div>
+            {/* Flipping Paper Sheet Body */}
+            <div style={{ perspective: 900 }}>
+              <AnimatePresence mode="wait">
+                {activeSheet === 'summary' && (
+                  <motion.div
+                    key="summary"
+                    initial={{ opacity: 0, rotateX: -8, y: 10 }}
+                    animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                    exit={{ opacity: 0, rotateX: 8, y: -10 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-3"
+                  >
+                    <div className="bg-slate-50/90 border border-slate-200/80 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-bold text-slate-500">إجمالي رأس مال المخزون (التكلفة)</div>
+                        <div className="text-xl sm:text-2xl font-black text-[#0F172A] font-mono mt-0.5">
+                          {formatNum(Math.round(REAL_INVENTORY_STATS.totalValuation))}{' '}
+                          <span className="text-xs font-bold text-slate-500">ر.س</span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setActiveSheet('warehouses')}
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-[10px] font-black text-slate-700 hover:bg-slate-100 shadow-2xs"
+                      >
+                        <span>تفاصيل الفروع</span>
+                        <ArrowLeftRight className="w-3 h-3" />
+                      </button>
+                    </div>
 
-          <div className="bg-amber-500/20 rounded-xl p-2.5 text-center border border-amber-500/30">
-            <div className="text-[10px] text-amber-300 font-bold">الأصناف الراكدة</div>
-            <div className="font-black text-sm sm:text-base font-mono text-amber-300">
-              {formatNum(stagnantParts.length)}
-            </div>
-            <div className="text-[9px] text-amber-200/80">
-              {formatNum(totalStagnantUnits)} قطعة مقيدة
-            </div>
-          </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div className="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-3">
+                        <div className="text-[10px] font-bold text-emerald-800">الرصيد الكلي المتوفر</div>
+                        <div className="text-base sm:text-lg font-black text-emerald-950 font-mono mt-0.5">
+                          {formatNum(REAL_INVENTORY_STATS.totalBalance)} <span className="text-[10px]">قطعة</span>
+                        </div>
+                      </div>
+                      <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3">
+                        <div className="text-[10px] font-bold text-amber-800">الأصناف الراكدة المقيدة</div>
+                        <div className="text-base sm:text-lg font-black text-amber-950 font-mono mt-0.5">
+                          {formatNum(stagnantParts.length)} <span className="text-[10px]">صنف</span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
 
-          <div className="bg-white/10 rounded-xl p-2.5 text-center border border-white/10">
-            <div className="text-[10px] text-slate-300">عدد الأصناف المسجلة</div>
-            <div className="font-black text-sm sm:text-base font-mono text-white">
-              {formatNum(REAL_INVENTORY_STATS.totalSKUs)}
-            </div>
-            <div className="text-[9px] text-slate-400">صنف برقم قطع أصلي</div>
-          </div>
-        </div>
+                {activeSheet === 'warehouses' && (
+                  <motion.div
+                    key="warehouses"
+                    initial={{ opacity: 0, rotateX: -8, y: 10 }}
+                    animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                    exit={{ opacity: 0, rotateX: 8, y: -10 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-2"
+                  >
+                    {[
+                      {
+                        name: 'المركز الرئيسي (100)',
+                        qty: REAL_INVENTORY_STATS.warehouses.main.qty,
+                        val: REAL_INVENTORY_STATS.warehouses.main.valuation,
+                        bar: 'bg-sky-600',
+                        badge: 'text-sky-800 bg-sky-50 border-sky-200',
+                      },
+                      {
+                        name: 'فرع الرواف (200)',
+                        qty: REAL_INVENTORY_STATS.warehouses.rawaf.qty,
+                        val: REAL_INVENTORY_STATS.warehouses.rawaf.valuation,
+                        bar: 'bg-indigo-600',
+                        badge: 'text-indigo-800 bg-indigo-50 border-indigo-200',
+                      },
+                      {
+                        name: 'السليم 2 / كيا (300)',
+                        qty: REAL_INVENTORY_STATS.warehouses.sulaim.qty,
+                        val: REAL_INVENTORY_STATS.warehouses.sulaim.valuation,
+                        bar: 'bg-emerald-600',
+                        badge: 'text-emerald-800 bg-emerald-50 border-emerald-200',
+                      },
+                    ].map((wh) => {
+                      const pct = Math.round((wh.val / (REAL_INVENTORY_STATS.totalValuation || 1)) * 100);
+                      return (
+                        <div key={wh.name} className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-2.5 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-xs font-black text-[#0F172A] truncate">{wh.name}</span>
+                              <span className={`px-1.5 py-0.5 rounded-lg border text-[10px] font-bold ${wh.badge}`}>
+                                {pct}%
+                              </span>
+                            </div>
+                            <span className="font-mono font-black text-xs text-[#0F172A] shrink-0">
+                              {formatNum(Math.round(wh.val))} ر.س
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                              <motion.div
+                                initial={{ width: 0 }}
+                                animate={{ width: `${pct}%` }}
+                                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                                className={`h-full rounded-full ${wh.bar}`}
+                              />
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-500 shrink-0">
+                              {formatNum(wh.qty)} قطعة
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </motion.div>
+                )}
 
-        {/* 3 Warehouses Breakdown Pills */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-white/10">
-          <div className="bg-slate-800/80 rounded-xl px-3 py-2 border border-slate-700/60 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-slate-200">المركز الرئيسي (100)</div>
-              <div className="text-[10px] text-slate-400">{formatNum(REAL_INVENTORY_STATS.warehouses.main.qty)} قطعة</div>
-            </div>
-            <div className="text-left font-mono font-bold text-xs text-sky-400">
-              {formatNum(Math.round(REAL_INVENTORY_STATS.warehouses.main.valuation))} ر.س
-            </div>
-          </div>
+                {activeSheet === 'stagnant' && (
+                  <motion.div
+                    key="stagnant"
+                    initial={{ opacity: 0, rotateX: -8, y: 10 }}
+                    animate={{ opacity: 1, rotateX: 0, y: 0 }}
+                    exit={{ opacity: 0, rotateX: 8, y: -10 }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-3"
+                  >
+                    <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[11px] font-bold text-amber-900">إجمالي القطع الراكدة المقيدة</div>
+                        <div className="text-xl font-black text-amber-950 font-mono mt-0.5">
+                          {formatNum(totalStagnantUnits)} <span className="text-xs">قطعة</span>
+                        </div>
+                        <div className="text-[10px] text-amber-800 mt-0.5">
+                          موزعة على {formatNum(stagnantParts.length)} صنفاً بدون حركة
+                        </div>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-xl bg-white border border-amber-200 text-[11px] font-black text-amber-900 shrink-0">
+                        {Math.round((stagnantParts.length / (REAL_INVENTORY_STATS.totalSKUs || 1)) * 100)}% من الأصناف
+                      </span>
+                    </div>
 
-          <div className="bg-slate-800/80 rounded-xl px-3 py-2 border border-slate-700/60 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-slate-200">فرع الرواف (200)</div>
-              <div className="text-[10px] text-slate-400">{formatNum(REAL_INVENTORY_STATS.warehouses.rawaf.qty)} قطعة</div>
+                    <a
+                      href="/evidence/official_warehouse_cost_sep2026.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 px-4 rounded-2xl bg-[#0A192F] hover:bg-slate-800 text-amber-300 text-xs font-black flex items-center justify-center gap-2 transition-all shadow-sm"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>فتح دفتر الجرد الرسمي المعتمد (277 صفحة PDF)</span>
+                      <span className="text-[10px] opacity-80">↗</span>
+                    </a>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-            <div className="text-left font-mono font-bold text-xs text-indigo-400">
-              {formatNum(Math.round(REAL_INVENTORY_STATS.warehouses.rawaf.valuation))} ر.س
-            </div>
-          </div>
 
-          <div className="bg-slate-800/80 rounded-xl px-3 py-2 border border-slate-700/60 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] font-bold text-slate-200">السليم 2 / كيا (300)</div>
-              <div className="text-[10px] text-slate-400">{formatNum(REAL_INVENTORY_STATS.warehouses.sulaim.qty)} قطعة</div>
-            </div>
-            <div className="text-left font-mono font-bold text-xs text-emerald-400">
-              {formatNum(Math.round(REAL_INVENTORY_STATS.warehouses.sulaim.valuation))} ر.س
+            {/* Compact Ledger Footer */}
+            <div className="pt-2 border-t border-dashed border-slate-200 flex items-center justify-between text-[10px] font-bold text-slate-500">
+              <span>ورقة {activeSheet === 'summary' ? '1' : activeSheet === 'warehouses' ? '2' : '3'} من 3</span>
+              <a
+                href="/evidence/official_warehouse_cost_sep2026.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[#0A192F] hover:underline"
+              >
+                <FileText className="w-3 h-3" />
+                <span>دفتر الجرد PDF (277 ص) ↗</span>
+              </a>
             </div>
           </div>
         </div>

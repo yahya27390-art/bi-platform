@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCurrentPeriod } from '../../context/BIPeriodContext';
+import { MOCK_BRANCH_PERIOD_STATS, MOCK_ECOMMERCE_STATS } from '../../data/mockData';
 
 // ── October 2026 Official Audited Accounting Reports (26011, 26012, 26013) ────
 // Dora Cars Rule: Target is calculated on sales inclusive of 15% VAT
@@ -345,19 +346,51 @@ function BranchCard({ branch, isSelected, onSelect, periodLabel = 'الفترة 
 export default function OwnerBranchesTab({ viewMode = 'mobile', periodId: propPeriodId }) {
   const [selectedId, setSelectedId] = useState(null);
   const { periodId: ctxPeriodId, activePeriodObj } = useCurrentPeriod();
-  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-10';
-  const periodLabel = activePeriodObj?.labelAr || activePeriodObj?.label || (currentPeriodId === 'p-2026-10' ? 'أكتوبر 2026' : currentPeriodId === 'p-2026-08' ? 'أغسطس 2026' : 'سبتمبر 2026');
+  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-11';
+  const periodLabel = activePeriodObj?.labelAr || activePeriodObj?.label || 'نوفمبر 2026';
 
-  const branches = currentPeriodId === 'p-2026-10' ? BRANCHES_OCT
-    : currentPeriodId === 'p-2026-08' ? BRANCHES_AUG
-    : BRANCHES_SEP;
+  const getDynamicBranches = (pid) => {
+    const m = MOCK_BRANCH_PERIOD_STATS['main']?.[pid];
+    const r = MOCK_BRANCH_PERIOD_STATS['al-rawaf']?.[pid];
+    const k = MOCK_BRANCH_PERIOD_STATS['kia']?.[pid];
+    const ecom = MOCK_ECOMMERCE_STATS[pid];
+    if (!m || !r || !k) {
+      return pid === 'p-2026-10' ? BRANCHES_OCT : pid === 'p-2026-08' ? BRANCHES_AUG : BRANCHES_SEP;
+    }
+    const buildBranch = (base, stats, ecomFlag = false) => {
+      const sales = Number(stats.revenue || 0);
+      const salesWithVat = ecomFlag ? sales : Number((stats.revenueWithVat ?? sales * 1.15).toFixed(2));
+      const target = Number(stats.targetRevenue || base.target || 200000);
+      return {
+        ...base,
+        grossSales: Number(stats.grossSales || sales),
+        returns: Number(stats.returns || 0),
+        sales,
+        salesWithVat,
+        target,
+        achievementPct: target > 0 ? Number(((salesWithVat / target) * 100).toFixed(2)) : 0,
+      };
+    };
+    const list = [
+      buildBranch(BRANCHES_OCT[0], m),
+      buildBranch(BRANCHES_OCT[1], r),
+      buildBranch(BRANCHES_OCT[2], k),
+    ];
+    if (ecom) {
+      list.push(buildBranch(BRANCHES_OCT[3], { grossSales: ecom.grossSales, returns: ecom.returns, revenue: ecom.totalRevenue, targetRevenue: 35000 }, true));
+    }
+    return list;
+  };
+
+  const branches = getDynamicBranches(currentPeriodId);
 
   const totalGross = branches.reduce((s, b) => s + b.grossSales, 0);
   const totalSales = branches.reduce((s, b) => s + b.sales, 0); // صافي المبيعات
   const totalSalesWithVat = branches.reduce((s, b) => s + (b.salesWithVat || (b.sales * 1.15)), 0);
   const totalReturns = branches.reduce((s, b) => s + b.returns, 0);
-  const totalTarget = activePeriodObj?.target || branches.reduce((s, b) => s + b.target, 0);
-  const totalPct = ((totalSalesWithVat / totalTarget) * 100).toFixed(1);
+  const totalTarget = branches.reduce((s, b) => s + b.target, 0) || activePeriodObj?.target || 800000;
+  const totalPct = totalTarget > 0 ? ((totalSalesWithVat / totalTarget) * 100).toFixed(1) : '0.0';
+  const isOverallAchieved = parseFloat(totalPct) >= 100;
 
   return (
     <div className="space-y-4 pb-2" dir="rtl">
@@ -388,8 +421,10 @@ export default function OwnerBranchesTab({ viewMode = 'mobile', periodId: propPe
           </div>
           <div className="bg-white/10 rounded-xl p-2.5 text-center">
             <div className="text-[10px] text-slate-300">إنجاز التارجت</div>
-            <div className="font-black text-sm text-green-300">{totalPct}%</div>
-            <div className="text-[9px] text-green-400/80 mt-0.5">فائض مستهدف</div>
+            <div className={`font-black text-sm ${isOverallAchieved ? 'text-green-300' : 'text-amber-300'}`}>{totalPct}%</div>
+            <div className={`text-[9px] mt-0.5 ${isOverallAchieved ? 'text-green-400/80' : 'text-amber-300/80'}`}>
+              {isOverallAchieved ? 'فائض مستهدف' : 'متبقي للإغلاق'}
+            </div>
           </div>
         </div>
 
@@ -397,7 +432,7 @@ export default function OwnerBranchesTab({ viewMode = 'mobile', periodId: propPe
         <div className="mt-3">
           <div className="h-2 bg-white/15 rounded-full overflow-hidden">
             <div
-              className="h-2 rounded-full bg-green-400 transition-all duration-1000"
+              className={`h-2 rounded-full transition-all duration-1000 ${isOverallAchieved ? 'bg-green-400' : 'bg-amber-400'}`}
               style={{ width: `${Math.min(parseFloat(totalPct), 100)}%` }}
             />
           </div>

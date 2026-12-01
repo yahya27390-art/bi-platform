@@ -34,25 +34,37 @@ export class MockProvider {
   // ── Executive KPIs (derived from raw data) ───────────────────
   async getExecutiveKPIs(periodId) {
     await delay(150);
-    const fin    = MOCK_FINANCIALS[periodId] || MOCK_FINANCIALS['p-2026-09'];
+    const fallbackId = MOCK_PERIODS[0]?.id || 'p-2026-11';
+    const fin    = MOCK_FINANCIALS[periodId] || MOCK_FINANCIALS[fallbackId];
     const prev   = this._getPrevFinancials(periodId);
-    const ecm    = MOCK_ECOMMERCE_STATS[periodId] || MOCK_ECOMMERCE_STATS['p-2026-09'];
-    const metrics= MOCK_PLATFORM_PERIOD_METRICS[periodId] || MOCK_PLATFORM_PERIOD_METRICS['p-2026-09'];
+    const ecm    = MOCK_ECOMMERCE_STATS[periodId] || MOCK_ECOMMERCE_STATS[fallbackId];
+    const metrics= MOCK_PLATFORM_PERIOD_METRICS[periodId] || MOCK_PLATFORM_PERIOD_METRICS[fallbackId];
+    const targets= MOCK_TARGETS[periodId] || MOCK_TARGETS[fallbackId];
+    const branchOrders = MOCK_BRANCHES.reduce((s, b) => s + (MOCK_BRANCH_PERIOD_STATS[b.id]?.[periodId]?.orders || 0), 0);
 
     const totalAdSpend = metrics.reduce((s, m) => s + m.spend, 0);
     const totalAttrRev = metrics.reduce((s, m) => s + m.attributedRevenue, 0);
     const totalConv    = metrics.reduce((s, m) => s + m.conversions, 0);
+    const branchRevenueWithVat = fin.branchRevenueWithVat ?? Number(((fin.branchRevenue || fin.totalRevenue || 0) * 1.15).toFixed(2));
+    const targetRevenue = fin.monthlyTarget || targets?.revenue || 800000;
 
     return {
       // Revenue (factual — from bi_orders + bi_branch_daily_sales)
       totalRevenue:       fin.totalRevenue,
       totalRevenueGrowth: fin.totalRevenueGrowth,
+      grossSales:         fin.grossSales || fin.totalRevenue,
+      returns:            fin.returns || 0,
       ecommerceRevenue:   fin.ecommerceRevenue,
       branchRevenue:      fin.branchRevenue,
+      branchRevenueWithVat,
+      consolidatedRevenueWithVat: fin.consolidatedRevenueWithVat ?? branchRevenueWithVat,
 
       // Profitability (factual)
+      cogs:               fin.cogs || 0,
       grossProfit:        fin.grossProfit,
       grossMarginPct:     fin.grossMarginPct,
+      operatingExpenses:  fin.operatingExpenses || {},
+      totalOpex:          fin.totalOpex || 0,
       netProfit:          fin.netProfit,
       netProfitMarginPct: fin.netProfitMarginPct,
       netProfitGrowth:    prev ? calcGrowth(fin.netProfit, prev.netProfit) : 0,
@@ -61,19 +73,22 @@ export class MockProvider {
       totalAdSpend,
       attributedRevenue:  totalAttrRev,  // platform-attributed
       overallROAS:        calcROAS(totalAttrRev, totalAdSpend),
+      blendedMER:         totalAdSpend > 0 ? Number((fin.totalRevenue / totalAdSpend).toFixed(2)) : 0,
       totalConversions:   totalConv,
       overallCPA:         calcCPA(totalAdSpend, totalConv),
 
-      // Orders (factual — from bi_orders)
+      // Orders (factual — e-commerce + field branches)
       totalOrders:        ecm.totalOrders,
+      branchOrders,
+      totalAllOrders:     branchOrders + (ecm.totalOrders || 0),
       totalOrdersGrowth:  ecm.totalOrdersGrowth,
-      newCustomers:       fin.totalRevenue > 0 ? 345 : 0,
+      newCustomers:       targets?.newCustomers ?? (fin.totalRevenue > 0 ? 345 : 0),
       avgOrderValue:      calcAOV(fin.ecommerceRevenue, ecm.totalOrders),
       conversionRate:     ecm.conversionRate,
 
       // Targets - Dora Cars Rule: Target is compared against sales inclusive of 15% VAT
-      targetRevenue:        fin.monthlyTarget || MOCK_TARGETS[periodId]?.revenue || 800000,
-      targetAchievementPct: fin.targetAchievementPct || calcTargetAchievement((fin.branchRevenue || fin.totalRevenue || 0) * 1.15, fin.monthlyTarget || MOCK_TARGETS[periodId]?.revenue || 800000),
+      targetRevenue,
+      targetAchievementPct: fin.targetAchievementPct ?? calcTargetAchievement(branchRevenueWithVat, targetRevenue),
     };
   }
 
@@ -187,9 +202,14 @@ export class MockProvider {
     const branch = MOCK_BRANCHES.find(b => b.id === branchId);
     const stats  = MOCK_BRANCH_PERIOD_STATS[branchId]?.[periodId];
     if (!branch || !stats) return null;
+    const revenueWithVat = stats.revenueWithVat ?? Number(((stats.revenue || 0) * 1.15).toFixed(2));
+    const targetRevenue = stats.targetRevenue || branch.targetRevenue || 0;
     return {
       ...branch,
       ...stats,
+      revenueWithVat,
+      targetRevenue,
+      targetAchievement: targetRevenue > 0 ? Number(((revenueWithVat / targetRevenue) * 100).toFixed(2)) : 0,
       grossMarginPct: calcGrossMargin(stats.grossProfit, stats.revenue),
     };
   }
@@ -204,9 +224,14 @@ export class MockProvider {
     await delay(150);
     return MOCK_BRANCHES.map(b => {
       const stats = MOCK_BRANCH_PERIOD_STATS[b.id]?.[periodId] || {};
+      const revenueWithVat = stats.revenueWithVat ?? Number(((stats.revenue || 0) * 1.15).toFixed(2));
+      const targetRevenue = stats.targetRevenue || b.targetRevenue || 0;
       return {
         ...b,
         ...stats,
+        revenueWithVat,
+        targetRevenue,
+        targetAchievement: targetRevenue > 0 ? Number(((revenueWithVat / targetRevenue) * 100).toFixed(2)) : 0,
         grossMarginPct: calcGrossMargin(stats.grossProfit || 0, stats.revenue || 0),
       };
     });

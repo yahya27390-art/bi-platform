@@ -7,11 +7,23 @@ import {
 } from 'lucide-react';
 import ga4Snapshot from '../../data/ga4LiveSnapshot.json';
 
-export default function GA4LiveAnalytics({ periodId = 'p-2026-08' }) {
+export default function GA4LiveAnalytics({ periodId = 'p-2026-11' }) {
+  const isNov = periodId === 'p-2026-11';
   const isOct = periodId === 'p-2026-10';
   const isSep = periodId === 'p-2026-09';
 
-  const metrics = isOct ? {
+  const metrics = isNov ? {
+    users: 10180,
+    growthText: '+11.17% نمو صافي مبيعات سلة',
+    views: 31800,
+    viewsPerSession: '2.7 صفحة لكل جلسة',
+    sessions: 11926,
+    sessionsText: '11,926 زيارة موثقة بتقرير سلة (Google: 8,491)',
+    ordersText: '43 طلب',
+    ordersSub: 'مطابق لكشف سلة الرسمي المعتمد (43)',
+    revenue: 29697.95,
+    revenueSub: 'صافي سلة نوفمبر 2026 (+11.17% · متوسط سلة 738.35)',
+  } : isOct ? {
     users: 11840,
     growthText: '+24.8% تفاعل عضوي',
     views: 36240,

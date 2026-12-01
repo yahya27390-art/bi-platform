@@ -74,7 +74,7 @@ function SummaryTab({ privacyMode, viewMode = 'mobile', periodMetrics, activePer
       label: 'صافي المبيعات',
       value: mask(netSales.toLocaleString('ar-SA', { maximumFractionDigits: 0 })),
       unit: 'ر.س',
-      sub: periodMetrics.isAudited && activePeriodObj?.id === 'p-2026-10' ? `${mask(((salesForTarget / (monthlyTarget || 1)) * 100).toFixed(1))}% شامل سلة (أو 92.7% فروع الميدان)` : `${mask(((salesForTarget / (monthlyTarget || 1)) * 100).toFixed(1))}% من التارجت (+15% ضريبة)`,
+      sub: `${mask(((salesForTarget / (monthlyTarget || 1)) * 100).toFixed(1))}% من التارجت (شامل 15% ضريبة: ${mask(Math.round(salesForTarget).toLocaleString('ar-SA'))})`,
       color: '#0284C7',
       bg: '#EFF6FF',
       icon: '📈',
@@ -274,8 +274,8 @@ function SummaryTab({ privacyMode, viewMode = 'mobile', periodMetrics, activePer
               grossProfit={grossProfit}
               opexTotal={totalMonthlyOpex}
               cogsTotal={cogsTotal}
-              periodId={activePeriodObj?.id || 'p-2026-09'}
-              periodLabel={activePeriodObj?.labelAr || (activePeriodObj?.id === 'p-2026-10' ? 'أكتوبر 2026' : (activePeriodObj?.id === 'p-2026-08' ? 'أغسطس 2026' : 'سبتمبر 2026'))}
+              periodId={activePeriodObj?.id || 'p-2026-11'}
+              periodLabel={activePeriodObj?.labelAr || activePeriodObj?.label || 'نوفمبر 2026'}
             />
           </div>
         )}
@@ -334,64 +334,34 @@ export default function OwnerExecutiveDashboard() {
     localStorage.setItem(VIEW_MODE_KEY, mode);
   };
 
-  // Compute dynamic period metrics based on selected period
+  // Compute dynamic period metrics based on selected period (Single Source of Truth)
   const periodMetrics = useMemo(() => {
-    // 1. October 2026 (Audited Authentic Dora Cars Multi-branch & Salla & Marketing)
-    if (periodId === 'p-2026-10') {
-      const fin = MOCK_FINANCIALS['p-2026-10'];
+    const fin = MOCK_FINANCIALS[periodId];
+    if (fin) {
+      const netSales = fin.totalRevenue || 0;
+      const grossProfit = fin.grossProfit || 0;
+      const opex = fin.operatingExpenses || {};
+      const salaries = opex.salaries ?? 60000;
+      const facilities = (opex.rent ?? 12000) + (opex.utilities ?? 4000) + (opex.logistics ?? 4000);
+      const contingency = (opex.marketing ?? 0) + (opex.other ?? 10000);
+      const totalOpex = fin.totalOpex || (salaries + facilities + contingency);
+      const salesWithVat = fin.branchRevenueWithVat ?? Number(((fin.branchRevenue || netSales) * 1.15).toFixed(2));
       return {
-        netSales: fin?.totalRevenue || 671855.55,
-        cogsTotal: fin?.cogs || 466922.78,
-        grossProfit: fin?.grossProfit || 204932.77,
-        monthlyTarget: fin?.monthlyTarget || 800000,
-        branchRevenueWithVat: fin?.branchRevenueWithVat || 741913.22,
-        consolidatedRevenueWithVat: fin?.consolidatedRevenueWithVat || 772633.88,
-        salesWithVat: fin?.branchRevenueWithVat || 741913.22,
-        grossMarginPct: fin?.grossMarginPct || 30.50,
-        opexSalaries: 60000,
-        opexFacilities: 20000,
-        opexContingency: 19070, // 9,070 marketing + 10,000 other
-        totalMonthlyOpex: fin?.totalOpex || 99070,
-        netProfit: fin?.netProfit || 105862.77,
-        netMarginPct: fin?.netProfitMarginPct || 15.76,
-        opexCoverageRatio: 207,
-        isAudited: true,
-        isLiveApi: false,
-      };
-    }
-    if (periodId === 'p-2026-09') {
-      return {
-        netSales: 889726.72,
-        cogsTotal: 618338.14,
-        grossProfit: 271388.58,
-        monthlyTarget: 850000,
-        grossMarginPct: 30.50,
-        opexSalaries: 60000,
-        opexFacilities: 20000,
-        opexContingency: 10000,
-        totalMonthlyOpex: 90000,
-        netProfit: 181388.58,
-        netMarginPct: 20.39,
-        opexCoverageRatio: 302,
-        isAudited: true,
-        isLiveApi: false,
-      };
-    }
-
-    if (periodId === 'p-2026-08') {
-      return {
-        netSales: 989522.16,
-        cogsTotal: 712159.10,
-        grossProfit: 277363.06,
-        monthlyTarget: 800000,
-        grossMarginPct: 28.03,
-        opexSalaries: 60000,
-        opexFacilities: 20000,
-        opexContingency: 10000,
-        totalMonthlyOpex: 90000,
-        netProfit: 187363.06,
-        netMarginPct: 18.93,
-        opexCoverageRatio: 308,
+        netSales,
+        cogsTotal: fin.cogs || 0,
+        grossProfit,
+        monthlyTarget: fin.monthlyTarget || 800000,
+        branchRevenueWithVat: salesWithVat,
+        consolidatedRevenueWithVat: fin.consolidatedRevenueWithVat ?? salesWithVat,
+        salesWithVat,
+        grossMarginPct: fin.grossMarginPct || (netSales > 0 ? Number(((grossProfit / netSales) * 100).toFixed(2)) : 0),
+        opexSalaries: salaries,
+        opexFacilities: facilities,
+        opexContingency: contingency,
+        totalMonthlyOpex: totalOpex,
+        netProfit: fin.netProfit ?? (grossProfit - totalOpex),
+        netMarginPct: fin.netProfitMarginPct || (netSales > 0 ? Number((((fin.netProfit ?? (grossProfit - totalOpex)) / netSales) * 100).toFixed(2)) : 0),
+        opexCoverageRatio: totalOpex > 0 ? Math.round((grossProfit / totalOpex) * 100) : 0,
         isAudited: true,
         isLiveApi: false,
       };
@@ -443,7 +413,7 @@ export default function OwnerExecutiveDashboard() {
   const isDesktop = viewMode === 'desktop';
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-[#0F172A] font-sans antialiased select-none" dir="rtl">
+    <div className="owner-ios-ui min-h-screen bg-[#F0F4F8] text-[#0F172A] font-sans antialiased select-none" dir="rtl">
 
       {/* ── Top Header Bar ── */}
       <header className="bg-[#0A192F] text-white sticky top-0 z-50 shadow-md border-b border-slate-800">

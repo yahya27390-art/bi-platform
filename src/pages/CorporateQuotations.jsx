@@ -60,24 +60,25 @@ import {
 } from '../lib/corporateQuotesStore';
 
 export default function CorporateQuotations() {
-  // View mode: 'preview' (Official Document View) | 'builder' (Interactive editor)
-  const [viewMode, setViewMode] = useState('preview');
+  // View mode: starts in 'builder' so preview only appears after adding data
+  const [viewMode, setViewMode] = useState('builder');
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [activeBuilderTab, setActiveBuilderTab] = useState('items'); // 'client' | 'vehicle' | 'terms' | 'items'
+  const [activeBuilderTab, setActiveBuilderTab] = useState('client'); // kept for compatibility
+  const [showTerms, setShowTerms] = useState(false);
 
-  // Saved quotations list & current quote
+  // Saved quotations list & current quote (starts blank for clean entry)
   const [savedQuotes, setSavedQuotes] = useState(getSavedQuotations);
-  const [currentQuote, setCurrentQuote] = useState(() => {
-    const list = getSavedQuotations();
-    const base = list[0] || DORA_TO_AZERA_2026_QUOTATION;
-    return {
-      ...base,
-      ourCompany: {
-        ...OUR_COMPANY_VERIFIED,
-        ...(base.ourCompany || {})
-      }
-    };
-  });
+  const [currentQuote, setCurrentQuote] = useState(() => createBlankQuotation());
+
+  const hasClientName = Boolean(currentQuote?.clientCompany?.name?.trim());
+  const hasItems = (currentQuote?.items?.length || 0) > 0;
+  const hasPreviewData = hasClientName && hasItems;
+
+  useEffect(() => {
+    if (viewMode === 'preview' && !hasPreviewData) {
+      setViewMode('builder');
+    }
+  }, [viewMode, hasPreviewData]);
 
   const [toastMsg, setToastMsg] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -395,6 +396,8 @@ export default function CorporateQuotations() {
     const found = savedQuotes.find((q) => q.id === quoteId);
     if (found) {
       setCurrentQuote(found);
+      const ready = Boolean(found?.clientCompany?.name?.trim() && (found?.items?.length || 0) > 0);
+      setViewMode(ready ? 'preview' : 'builder');
       showToast(`تم فتح عرض السعر رقم ${found.quoteNumber}`);
     }
   };
@@ -574,49 +577,55 @@ export default function CorporateQuotations() {
         </div>
       )}
 
-      {/* ── Control Action Toolbar (Hidden on Print) ── */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl no-print max-w-[1050px] mx-auto space-y-4">
+      {/* ── EXECUTIVE ACCOUNTING TOOLBAR (CLEAN LIGHT ENTERPRISE UI) ── */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs no-print max-w-[1200px] mx-auto space-y-4">
         {/* Top Row: Title, Quote Selector, Cloud Indicator */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-800 flex items-center justify-center p-2 shadow-lg shadow-blue-500/20 shrink-0">
-              <FileText className="w-6 h-6 text-white" />
+            <div className="w-11 h-11 rounded-xl bg-blue-950 text-white flex items-center justify-center shadow-xs shrink-0">
+              <FileText className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-base sm:text-lg font-black text-white">
+                <h1 className="text-base sm:text-lg font-black text-slate-900">
                   عروض أسعار الشركات B2B · درة السيارة
                 </h1>
-                <span className="text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
-                  {calculatedItems.length} أصناف
+                <span className="text-[11px] bg-slate-100 text-slate-700 border border-slate-200 px-2.5 py-0.5 rounded-full font-bold">
+                  #{currentQuote.quoteNumber}
                 </span>
                 {syncStatus === 'synced' && (
-                  <span className="text-[11px] bg-blue-500/15 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-mono">
-                    <Cloud className="w-3 h-3 text-blue-400" />
-                    <span>متصل بقاعدة البيانات</span>
+                  <span className="text-[11px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full flex items-center gap-1 font-bold">
+                    <Cloud className="w-3 h-3 text-emerald-600" />
+                    <span>متصل سحابياً</span>
                   </span>
                 )}
                 {syncStatus === 'saving' && (
-                  <span className="text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
+                  <span className="text-[11px] bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full flex items-center gap-1 animate-pulse font-bold">
                     <RefreshCw className="w-3 h-3 animate-spin" />
-                    <span>جاري المزامنة السحابية...</span>
+                    <span>جاري الحفظ...</span>
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                العرض النشط: <strong className="text-slate-200">#{currentQuote.quoteNumber}</strong> · المستفيد: <span className="text-emerald-400 font-bold">{currentQuote.clientCompany?.name || 'شركة عميل جديدة'}</span> · المركبة: <span className="text-blue-300">{currentQuote.vehicle?.make} {currentQuote.vehicle?.model} {currentQuote.vehicle?.year}</span>
+              <p className="text-xs text-slate-500 mt-0.5">
+                المستفيد: <strong className="text-slate-800">{currentQuote.clientCompany?.name || 'لم يُحدد بعد'}</strong>
+                {currentQuote.vehicle?.make ? ` · المركبة: ${currentQuote.vehicle.make} ${currentQuote.vehicle.model || ''} ${currentQuote.vehicle.year || ''}` : ''}
               </p>
             </div>
           </div>
 
           {/* Quote Selection Dropdown */}
           <div className="flex items-center gap-2">
-            <div className="relative min-w-[240px]">
+            <div className="relative min-w-[250px]">
               <select
-                value={currentQuote.id}
-                onChange={(e) => handleSelectQuote(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-hidden focus:border-blue-500 cursor-pointer"
+                value={savedQuotes.some((q) => q.id === currentQuote.id) ? currentQuote.id : ''}
+                onChange={(e) => {
+                  if (e.target.value) handleSelectQuote(e.target.value);
+                }}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-hidden focus:border-blue-600 focus:bg-white cursor-pointer"
               >
+                {!savedQuotes.some((q) => q.id === currentQuote.id) && (
+                  <option value="">-- عرض سعر جديد #{currentQuote.quoteNumber} --</option>
+                )}
                 {savedQuotes.map((q) => (
                   <option key={q.id} value={q.id}>
                     #{q.quoteNumber} - {q.clientCompany?.name ? q.clientCompany.name.slice(0, 24) : 'عرض جديد'} ({q.items?.length || 0} صنف)
@@ -628,11 +637,11 @@ export default function CorporateQuotations() {
             <button
               type="button"
               onClick={handleCreateNew}
-              className="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1 shadow-md cursor-pointer transition-all active:scale-95"
+              className="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
               title="إنشاء عرض سعر جديد فارغ"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>جديد</span>
+              <span>عرض جديد</span>
             </button>
           </div>
         </div>
@@ -640,30 +649,34 @@ export default function CorporateQuotations() {
         {/* Second Row: Action Buttons */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* View Mode Toggle */}
-          <div className="bg-slate-800 p-1 rounded-xl border border-slate-700 flex items-center text-xs">
-            <button
-              type="button"
-              onClick={() => setViewMode('preview')}
-              className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                viewMode === 'preview'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>معاينة العرض A4</span>
-            </button>
+          <div className="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center text-xs">
             <button
               type="button"
               onClick={() => setViewMode('builder')}
-              className={`px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                 viewMode === 'builder'
-                  ? 'bg-indigo-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-white text-blue-950 shadow-xs border border-slate-200'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>تعديل بيانات العرض والبنود</span>
+              <span>الشبكة المحاسبية (الإدخال)</span>
+            </button>
+            <button
+              type="button"
+              disabled={!hasPreviewData}
+              onClick={() => hasPreviewData && setViewMode('preview')}
+              title={hasPreviewData ? 'عرض وطباعة المستند الرسمي A4' : 'أدخل اسم العميل وأضف صنفاً واحداً على الأقل لتفعيل المعاينة'}
+              className={`px-3.5 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all ${
+                !hasPreviewData
+                  ? 'text-slate-400 cursor-not-allowed'
+                  : viewMode === 'preview'
+                  ? 'bg-emerald-600 text-white shadow-xs cursor-pointer'
+                  : 'text-emerald-700 hover:bg-white cursor-pointer'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>معاينة العرض A4 {hasPreviewData ? '✓' : ''}</span>
             </button>
           </div>
 
@@ -673,49 +686,52 @@ export default function CorporateQuotations() {
               type="button"
               onClick={handleSaveQuote}
               disabled={isSaving}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-emerald-600/30 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50"
             >
-              <Save className="w-4 h-4" />
-              <span>{isSaving ? 'جاري الحفظ...' : 'حفظ في قاعدة البيانات'}</span>
+              <Save className="w-3.5 h-3.5" />
+              <span>{isSaving ? 'جاري الحفظ...' : 'حفظ العرض'}</span>
             </button>
 
             {/* Duplicate Button */}
             <button
               type="button"
               onClick={handleDuplicate}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
               title="نسخ العرض الحالي لعميل أو سيارة أخرى"
             >
-              <Copy className="w-3.5 h-3.5 text-blue-400" />
-              <span>نسخ العرض</span>
+              <Copy className="w-3.5 h-3.5 text-blue-600" />
+              <span>نسخ</span>
             </button>
 
-            {/* Print Button */}
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold flex items-center gap-1.5 border border-slate-700 cursor-pointer shadow-xs active:scale-95"
-            >
-              <Printer className="w-3.5 h-3.5 text-emerald-400" />
-              <span>طباعة / PDF</span>
-            </button>
+            {/* Print & Excel Buttons (only visible once quotation has data) */}
+            {hasPreviewData && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="px-3.5 py-2 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                >
+                  <Printer className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>طباعة / PDF</span>
+                </button>
 
-            {/* Export Excel */}
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-              <span>إكسل</span>
-            </button>
+                <button
+                  type="button"
+                  onClick={handleExportExcel}
+                  className="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>إكسل</span>
+                </button>
+              </>
+            )}
 
             {/* Reset to authentic sample */}
             <button
               type="button"
               onClick={handleResetToDefault}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-amber-400 border border-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              title="استعادة عرض شركة الاندماج الأصلي (31 صنفاً)"
+              className="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-500 hover:text-amber-600 border border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              title="استعادة عرض شركة الاندماج الأصلي"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>النموذج الأصلي</span>
@@ -726,7 +742,7 @@ export default function CorporateQuotations() {
               <button
                 type="button"
                 onClick={handleDeleteCurrentQuote}
-                className="p-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 text-slate-400 hover:text-rose-400 border border-slate-700 text-xs cursor-pointer"
+                className="p-2 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 text-xs cursor-pointer"
                 title="حذف هذا العرض"
               >
                 <Trash2 className="w-4 h-4" />
@@ -737,8 +753,8 @@ export default function CorporateQuotations() {
             <button
               type="button"
               onClick={() => setIsFullScreen(!isFullScreen)}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs cursor-pointer"
-              title={isFullScreen ? "خروج من وضع التركيز" : "معاينة كاملة على الشاشة"}
+              className="p-2 rounded-xl bg-white hover:bg-slate-50 text-slate-500 border border-slate-200 text-xs cursor-pointer"
+              title={isFullScreen ? "خروج من وضع التركيز" : "تكبير"}
             >
               {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
@@ -750,568 +766,384 @@ export default function CorporateQuotations() {
       {/* ── BUILDER & ITEM MANAGER (When in builder mode) ──────────── */}
       {/* ───────────────────────────────────────────────────────────── */}
       {viewMode === 'builder' && (
-        <div className="space-y-5 no-print max-w-[1050px] mx-auto">
-          {/* Builder Sub-Navigation Tabs */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-2 flex flex-wrap gap-2 text-xs">
-            <button
-              type="button"
-              onClick={() => setActiveBuilderTab('items')}
-              className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 cursor-pointer transition-all ${
-                activeBuilderTab === 'items'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              <Boxes className="w-4 h-4" />
-              <span>جدول البنود والأسعار ({calculatedItems.length})</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveBuilderTab('client')}
-              className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 cursor-pointer transition-all ${
-                activeBuilderTab === 'client'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              <Building2 className="w-4 h-4" />
-              <span>بيانات العميل والشركة المستفيدة</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveBuilderTab('vehicle')}
-              className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 cursor-pointer transition-all ${
-                activeBuilderTab === 'vehicle'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              <Car className="w-4 h-4" />
-              <span>بيانات المركبة والعملية (الهيكل واللوحة)</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveBuilderTab('terms')}
-              className={`px-4 py-2 rounded-xl font-bold flex items-center gap-2 cursor-pointer transition-all ${
-                activeBuilderTab === 'terms'
-                  ? 'bg-blue-600 text-white shadow-md'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>تفاصيل العرض والشروط والمدة</span>
-            </button>
-          </div>
-
-          {/* ── TAB 1: CLIENT DETAILS EDITOR ── */}
-          {activeBuilderTab === 'client' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-emerald-400" />
-                  <span>تعديل بيانات الشركة المستفيدة / العميل (Client Info)</span>
-                </h3>
-                <span className="text-xs text-slate-400">تظهر في البطاقة اليمنى بالوثيقة الرسمية</span>
+        <div className="space-y-4 no-print max-w-[1200px] mx-auto">
+          {/* Section 1: Compact 4-Column Accounting Metadata Grid */}
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-blue-700" />
+                <h2 className="text-sm font-black text-slate-900">1. بيانات العميل والمركبة</h2>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">اسم الشركة (عربي) *</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.name || ''}
-                    onChange={(e) => updateClientField('name', e.target.value)}
-                    placeholder="مثال: شركة الاندماج الاولي لصيانة السيارات"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-medium focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">اسم الشركة (English)</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.nameEn || ''}
-                    onChange={(e) => updateClientField('nameEn', e.target.value)}
-                    placeholder="e.g. Alandimaj Alawwali For Cars Maintenance"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">الرقم الضريبي للعميل (15 رقماً) *</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.vatNumber || ''}
-                    onChange={(e) => updateClientField('vatNumber', e.target.value)}
-                    placeholder="312765772600003"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono font-bold text-blue-400 focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">رقم الهاتف / الجوال *</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.phone || ''}
-                    onChange={(e) => updateClientField('phone', e.target.value)}
-                    placeholder="966553979299"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
-                  />
-                </div>
-
-                <div className="md:col-span-2">
-                  <label className="text-slate-300 block mb-1 font-bold">العنوان الوطني / التفصيلي *</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.address || ''}
-                    onChange={(e) => updateClientField('address', e.target.value)}
-                    placeholder="بريدة - الشارع التجاري (7541Al Anbar AL TILIFZYUN DIST 55422)"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">عناية المهندس / الشخص المسؤول</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.attn || ''}
-                    onChange={(e) => updateClientField('attn', e.target.value)}
-                    placeholder="م. فهد التويجري / إدارة الصيانة والتشغيل"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">رقم السجل التجاري للعميل (اختياري)</label>
-                  <input
-                    type="text"
-                    value={currentQuote.clientCompany?.crNumber || ''}
-                    onChange={(e) => updateClientField('crNumber', e.target.value)}
-                    placeholder="1131054321"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              <div className="pt-2 flex justify-end">
+              <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                <span className={`px-2.5 py-0.5 rounded-full font-bold border ${hasClientName ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                  {hasClientName ? '✓ اسم العميل' : '• اسم العميل مطلوب'}
+                </span>
+                <span className={`px-2.5 py-0.5 rounded-full font-bold border ${hasItems ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                  {hasItems ? `✓ ${calculatedItems.length} أصناف` : '• أضف صنفاً واحداً'}
+                </span>
                 <button
                   type="button"
-                  onClick={handleSaveQuote}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md"
+                  onClick={() => setShowTerms(!showTerms)}
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer transition-colors"
                 >
-                  <Save className="w-4 h-4" />
-                  <span>حفظ بيانات العميل في قاعدة البيانات</span>
+                  {showTerms ? 'إخفاء الشروط ▲' : 'الشروط والضمان ▼'}
                 </button>
               </div>
             </div>
-          )}
 
-          {/* ── TAB 2: VEHICLE & WORK ORDER EDITOR ── */}
-          {activeBuilderTab === 'vehicle' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Car className="w-4 h-4 text-blue-400" />
-                  <span>تعديل بيانات المركبة والعملية (Vehicle & Work Order)</span>
-                </h3>
-                <span className="text-xs text-slate-400">تظهر في البطاقة اليسرى بالوثيقة الرسمية</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">اسم الشركة / العميل *</label>
+                <input
+                  type="text"
+                  value={currentQuote.clientCompany?.name || ''}
+                  onChange={(e) => updateClientField('name', e.target.value)}
+                  placeholder="أدخل اسم الشركة أو العميل..."
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-semibold focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">الشركة الصانعة (Make)</label>
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">رقم الهاتف / الجوال</label>
+                <input
+                  type="text"
+                  value={currentQuote.clientCompany?.phone || ''}
+                  onChange={(e) => updateClientField('phone', e.target.value)}
+                  placeholder="05XXXXXXXX"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">الرقم الضريبي للعميل (اختياري)</label>
+                <input
+                  type="text"
+                  value={currentQuote.clientCompany?.vatNumber || ''}
+                  onChange={(e) => updateClientField('vatNumber', e.target.value)}
+                  placeholder="15 رقماً"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">العنوان / المدينة</label>
+                <input
+                  type="text"
+                  value={currentQuote.clientCompany?.address || ''}
+                  onChange={(e) => updateClientField('address', e.target.value)}
+                  placeholder="بريدة - القصيم"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">الشركة الصانعة والطراز</label>
+                <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
                     value={currentQuote.vehicle?.make || ''}
                     onChange={(e) => updateVehicleField('make', e.target.value)}
                     placeholder="هيونداي"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">طراز السيارة (Model)</label>
                   <input
                     type="text"
                     value={currentQuote.vehicle?.model || ''}
                     onChange={(e) => updateVehicleField('model', e.target.value)}
                     placeholder="أكسنت"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
                 </div>
+              </div>
 
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">سنة الصنع / الموديل</label>
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">الموديل واللوحة</label>
+                <div className="grid grid-cols-2 gap-1.5">
                   <input
                     type="text"
                     value={currentQuote.vehicle?.year || ''}
                     onChange={(e) => updateVehicleField('year', e.target.value)}
-                    placeholder="2022"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
+                    placeholder="2026"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 font-mono focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">لوحة السيارة</label>
                   <input
                     type="text"
                     value={currentQuote.vehicle?.plate || ''}
                     onChange={(e) => updateVehicleField('plate', e.target.value)}
-                    placeholder="ر د ص - 6651"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-bold focus:border-blue-500"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="text-slate-300 block mb-1 font-bold">رقم الهيكل VIN (الشاسي) *</label>
-                  <input
-                    type="text"
-                    value={currentQuote.vehicle?.vin || ''}
-                    onChange={(e) => updateVehicleField('vin', e.target.value.toUpperCase())}
-                    placeholder="MALC741B4PM337075"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-amber-300 font-mono font-black uppercase text-xs focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">رقم أمر العمل (Work Order)</label>
-                  <input
-                    type="text"
-                    value={currentQuote.vehicle?.workOrderNo || ''}
-                    onChange={(e) => updateVehicleField('workOrderNo', e.target.value)}
-                    placeholder="00268224"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono font-bold focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">قراءة العداد (KM)</label>
-                  <input
-                    type="text"
-                    value={currentQuote.vehicle?.odometer || ''}
-                    onChange={(e) => updateVehicleField('odometer', e.target.value)}
-                    placeholder="136,369 كم"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">الفرع المسؤول</label>
-                  <input
-                    type="text"
-                    value={currentQuote.vehicle?.branch || ''}
-                    onChange={(e) => updateVehicleField('branch', e.target.value)}
-                    placeholder="بريدة"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
+                    placeholder="اللوحة"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleSaveQuote}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>حفظ بيانات المركبة في قاعدة البيانات</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* ── TAB 3: QUOTE DETAILS & TERMS EDITOR ── */}
-          {activeBuilderTab === 'terms' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-purple-400" />
-                  <span>تعديل تفاصيل العرض والتواريخ والشروط (Quote Metadata & Terms)</span>
-                </h3>
-                <span className="text-xs text-slate-400">تظهر في ترويسة العرض والشروط البنكية</span>
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">رقم الهيكل (VIN)</label>
+                <input
+                  type="text"
+                  value={currentQuote.vehicle?.vin || ''}
+                  onChange={(e) => updateVehicleField('vin', e.target.value.toUpperCase())}
+                  placeholder="رقم الشاسي"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-mono uppercase focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="text-slate-300 font-bold">رقم عرض السعر *</label>
-                    <button
-                      type="button"
-                      onClick={() => updateQuoteMetaField('quoteNumber', generateQuoteNumber())}
-                      className="text-[10px] text-blue-400 hover:underline cursor-pointer"
-                    >
-                      توليد رقم تلقائي
-                    </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={currentQuote.quoteNumber || ''}
-                    onChange={(e) => updateQuoteMetaField('quoteNumber', e.target.value)}
-                    placeholder="00834"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-blue-400 font-mono font-black focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">تاريخ إصدار العرض *</label>
+              <div>
+                <label className="text-slate-700 block mb-1 font-bold">تاريخ العرض والصلاحية (أيام)</label>
+                <div className="grid grid-cols-3 gap-1.5">
                   <input
                     type="date"
                     value={currentQuote.issueDate || ''}
                     onChange={(e) => updateQuoteMetaField('issueDate', e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono focus:border-blue-500"
+                    className="col-span-2 bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono text-[11px] focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
-                </div>
-
-                <div>
-                  <label className="text-slate-300 block mb-1 font-bold">مدة سريان العرض (بالأيام) *</label>
                   <input
                     type="number"
                     min="1"
                     max="90"
                     value={currentQuote.validDays || 4}
                     onChange={(e) => updateQuoteMetaField('validDays', Number(e.target.value) || 4)}
-                    placeholder="4"
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-emerald-400 font-mono font-bold focus:border-blue-500"
+                    className="bg-slate-50 border border-slate-300 rounded-xl px-2 py-2 text-slate-900 font-mono font-bold text-center focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
                 </div>
+              </div>
+            </div>
 
-                <div className="sm:col-span-3">
-                  <label className="text-slate-300 block mb-1 font-bold">شروط الضمان والبنك والملاحظات</label>
-                  <textarea
-                    rows={3}
+            {showTerms && (
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="text-slate-700 block mb-1 font-bold">عناية الشخص المسؤول</label>
+                  <input
+                    type="text"
+                    value={currentQuote.clientCompany?.attn || ''}
+                    onChange={(e) => updateClientField('attn', e.target.value)}
+                    placeholder="إدارة الصيانة والتشغيل"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-700 block mb-1 font-bold">شروط الضمان والملاحظات</label>
+                  <input
+                    type="text"
                     value={currentQuote.notes || ''}
                     onChange={(e) => updateQuoteMetaField('notes', e.target.value)}
-                    placeholder="عرض سعر مقدم من شركة درة السيارة لقطع غيار السيارات. الأسعار شاملة ضريبة القيمة المضافة 15% وسارية لمدة 4 أيام من تاريخه."
-                    className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-white focus:border-blue-500"
+                    className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white focus:border-blue-600 focus:outline-hidden"
                   />
                 </div>
               </div>
+            )}
+          </div>
 
-              <div className="pt-2 flex justify-end">
-                <button
-                  type="button"
-                  onClick={handleSaveQuote}
-                  className="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-2 cursor-pointer shadow-md"
-                >
-                  <Save className="w-4 h-4" />
-                  <span>حفظ الشروط في قاعدة البيانات</span>
-                </button>
+          {/* Section 2: Quick Add + Accounting Items Grid */}
+          <div className="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-slate-100 space-y-3 bg-slate-50/50">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
+                  <Boxes className="w-4 h-4 text-blue-700" />
+                  <span>2. جدول البنود والأسعار ({calculatedItems.length})</span>
+                </h2>
+                <span className="text-[11px] text-slate-500 font-semibold">ابحث من المستودع أو أضف البند مباشرة بالأسفل</span>
               </div>
-            </div>
-          )}
 
-          {/* ── TAB 4: ITEMS MANAGEMENT (Default) ── */}
-          {activeBuilderTab === 'items' && (
-            <div className="space-y-4">
-              {/* Item Insertion Form: Catalog Search OR Manual Add */}
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
-                <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                  <Boxes className="w-4 h-4 text-blue-400" />
-                  <span>إضافة صنف جديد لعرض السعر (من الكتالوج المسجل أو يدوياً)</span>
-                </h3>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  {/* Option A: Catalog Search */}
-                  <div className="bg-slate-800/40 border border-blue-500/30 rounded-2xl p-4 space-y-2.5">
-                    <span className="text-xs font-bold text-blue-400 block">
-                      1. اختيار صنف مسجل في مستودعات درة للسيارات:
-                    </span>
-                    <div className="relative">
-                      <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        placeholder="ابحث برقم القطعة (SKU) أو الاسم (مثلاً: 86842, صدام, فحمات)..."
-                        value={catalogSearch}
-                        onChange={(e) => {
-                          setCatalogSearch(e.target.value);
-                          setShowCatalogDropdown(true);
-                        }}
-                        onFocus={() => setShowCatalogDropdown(true)}
-                        className="w-full bg-slate-900 border border-slate-700 rounded-xl pr-9 pl-3 py-2 text-xs text-white focus:outline-hidden focus:border-blue-500"
-                      />
-
-                      {showCatalogDropdown && filteredCatalogParts.length > 0 && (
-                        <div className="absolute top-full right-0 left-0 mt-1 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl z-50 max-h-56 overflow-y-auto divide-y divide-slate-800">
-                          {filteredCatalogParts.map((p) => (
-                            <div
-                              key={p.sku}
-                              onClick={() => handleSelectCatalogItem(p)}
-                              className="p-2.5 hover:bg-blue-600/20 cursor-pointer flex items-center justify-between text-xs"
-                            >
-                              <div>
-                                <span className="font-mono font-bold text-blue-400">{p.sku}</span>
-                                <span className="text-white mr-2">{p.name}</span>
-                              </div>
-                              <span className="text-emerald-400 font-bold font-mono">+ إضافة</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Option B: Manual Add */}
-                  <div className="bg-slate-800/40 border border-emerald-500/30 rounded-2xl p-4 space-y-2.5">
-                    <span className="text-xs font-bold text-emerald-400 block">
-                      2. إضافة صنف يدوي جديد بالكامل:
-                    </span>
-                    <form onSubmit={handleAddManualItem} className="space-y-2">
-                      <div className="grid grid-cols-3 gap-2">
-                        <input
-                          type="text"
-                          placeholder="رقم الصنف SKU"
-                          value={newItemForm.sku}
-                          onChange={(e) => setNewItemForm({ ...newItemForm, sku: e.target.value })}
-                          className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white uppercase focus:outline-hidden focus:border-emerald-500"
-                        />
-                        <input
-                          type="text"
-                          placeholder="اسم الصنف / البيان *"
-                          value={newItemForm.name}
-                          onChange={(e) => setNewItemForm({ ...newItemForm, name: e.target.value })}
-                          className="col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-hidden focus:border-emerald-500"
-                        />
-                      </div>
-                      <div className="grid grid-cols-3 gap-2">
-                        <input
-                          type="number"
-                          min="1"
-                          placeholder="الكمية"
-                          value={newItemForm.qty}
-                          onChange={(e) => setNewItemForm({ ...newItemForm, qty: e.target.value })}
-                          className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-white"
-                        />
-                        <input
-                          type="number"
-                          step="0.01"
-                          placeholder="السعر الشامل ر.س *"
-                          value={newItemForm.unitPrice}
-                          onChange={(e) => setNewItemForm({ ...newItemForm, unitPrice: e.target.value })}
-                          className="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs font-mono text-emerald-400"
-                        />
-                        <button
-                          type="submit"
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1 shadow-md cursor-pointer"
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+                <div className="lg:col-span-4 relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    placeholder="بحث سريع في المستودع (SKU أو الاسم)..."
+                    value={catalogSearch}
+                    onChange={(e) => {
+                      setCatalogSearch(e.target.value);
+                      setShowCatalogDropdown(true);
+                    }}
+                    onFocus={() => setShowCatalogDropdown(true)}
+                    className="w-full bg-white border border-slate-300 rounded-xl pr-9 pl-3 py-2 text-xs text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                  {showCatalogDropdown && filteredCatalogParts.length > 0 && (
+                    <div className="absolute top-full right-0 left-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl z-50 max-h-56 overflow-y-auto divide-y divide-slate-100">
+                      {filteredCatalogParts.map((p) => (
+                        <div
+                          key={p.sku}
+                          onClick={() => handleSelectCatalogItem(p)}
+                          className="p-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between text-xs"
                         >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>إضافة للبند</span>
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Editable Table */}
-              <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>جدول البنود التفاعلي ({calculatedItems.length} صنف)</span>
-                  </h3>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleSaveQuote}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      <span>حفظ التعديلات</span>
-                    </button>
-                    <span className="text-xs text-slate-400">يمكنك تعديل الكمية والسعر الشامل مباشرة</span>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                  <table className="w-full text-right text-xs">
-                    <thead className="bg-slate-800 text-slate-300 font-bold border-b border-slate-700">
-                      <tr>
-                        <th className="p-2.5 w-10 text-center">م</th>
-                        <th className="p-2.5">رقم القطعة (SKU)</th>
-                        <th className="p-2.5">الوصف والبيان</th>
-                        <th className="p-2.5 w-24 text-center">السعر الشامل ر.س</th>
-                        <th className="p-2.5 w-20 text-center">الكمية</th>
-                        <th className="p-2.5 text-center">قبل الضريبة</th>
-                        <th className="p-2.5 text-center">ضريبة 15%</th>
-                        <th className="p-2.5 text-center font-bold text-emerald-400">الإجمالي مع الضريبة</th>
-                        <th className="p-2.5 w-10 text-center">حذف</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800 text-slate-200">
-                      {calculatedItems.map((item) => (
-                        <tr key={item.id} className="hover:bg-slate-800/40">
-                          <td className="p-2.5 text-center font-mono text-slate-500">{item.index}</td>
-                          <td className="p-2.5 font-mono font-bold text-blue-400">
-                            <input
-                              type="text"
-                              value={item.sku || ''}
-                              onChange={(e) => updateItemField(item.id, 'sku', e.target.value)}
-                              className="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 font-mono text-blue-400 text-xs font-bold"
-                            />
-                          </td>
-                          <td className="p-2.5 font-medium text-white">
-                            <input
-                              type="text"
-                              value={item.name || ''}
-                              onChange={(e) => updateItemField(item.id, 'name', e.target.value)}
-                              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs"
-                            />
-                          </td>
-                          <td className="p-2.5 text-center">
-                            <input
-                              type="number"
-                              step="0.01"
-                              value={item.priceInclusive}
-                              onChange={(e) => updateItemField(item.id, 'priceInclusive', e.target.value)}
-                              className="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-emerald-400 text-xs font-bold"
-                            />
-                          </td>
-                          <td className="p-2.5 text-center">
-                            <input
-                              type="number"
-                              min="1"
-                              value={item.qty}
-                              onChange={(e) => updateItemField(item.id, 'qty', e.target.value)}
-                              className="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-mono text-white text-xs"
-                            />
-                          </td>
-                          <td className="p-2.5 text-center font-mono">{formatNum(item.totalBeforeTax, 2)}</td>
-                          <td className="p-2.5 text-center font-mono text-slate-400">{formatNum(item.vatAmount, 2)}</td>
-                          <td className="p-2.5 text-center font-mono font-bold text-emerald-400">
-                            {formatNum(item.totalWithVat, 2)} ر.س
-                          </td>
-                          <td className="p-2.5 text-center">
-                            <button
-                              type="button"
-                              onClick={() => removeItem(item.id)}
-                              className="text-slate-500 hover:text-rose-400 p-1 cursor-pointer"
-                              title="حذف هذا البند"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
-                        </tr>
+                          <div>
+                            <span className="font-mono font-bold text-blue-700">{p.sku}</span>
+                            <span className="text-slate-800 mr-2 font-medium">{p.name}</span>
+                          </div>
+                          <span className="text-emerald-700 font-bold">+ إضافة</span>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
+                    </div>
+                  )}
                 </div>
+
+                <form onSubmit={handleAddManualItem} className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-12 gap-2">
+                  <input
+                    type="text"
+                    placeholder="رقم الصنف SKU"
+                    value={newItemForm.sku}
+                    onChange={(e) => setNewItemForm({ ...newItemForm, sku: e.target.value })}
+                    className="sm:col-span-3 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-slate-900 uppercase focus:outline-hidden focus:border-blue-600"
+                  />
+                  <input
+                    type="text"
+                    placeholder="وصف القطعة / البيان *"
+                    value={newItemForm.name}
+                    onChange={(e) => setNewItemForm({ ...newItemForm, name: e.target.value })}
+                    className="sm:col-span-4 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                  <input
+                    type="number"
+                    min="1"
+                    placeholder="الكمية"
+                    value={newItemForm.qty}
+                    onChange={(e) => setNewItemForm({ ...newItemForm, qty: e.target.value })}
+                    className="sm:col-span-1 bg-white border border-slate-300 rounded-xl px-2 py-2 text-xs font-mono text-center text-slate-900 focus:outline-hidden focus:border-blue-600"
+                  />
+                  <input
+                    type="number"
+                    step="0.01"
+                    placeholder="السعر الشامل *"
+                    value={newItemForm.unitPrice}
+                    onChange={(e) => setNewItemForm({ ...newItemForm, unitPrice: e.target.value })}
+                    className="sm:col-span-2 bg-white border border-slate-300 rounded-xl px-2.5 py-2 text-xs font-mono text-emerald-700 font-bold focus:outline-hidden focus:border-emerald-600"
+                  />
+                  <button
+                    type="submit"
+                    className="col-span-2 sm:col-span-2 bg-blue-950 hover:bg-blue-900 text-white rounded-xl py-2 px-3 text-xs font-bold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>إضافة</span>
+                  </button>
+                </form>
               </div>
             </div>
-          )}
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-right text-xs">
+                <thead className="bg-blue-950 text-white font-bold">
+                  <tr>
+                    <th className="p-3 w-10 text-center">م</th>
+                    <th className="p-3">رقم القطعة (SKU)</th>
+                    <th className="p-3">الوصف والبيان</th>
+                    <th className="p-3 w-28 text-center">السعر الشامل ر.س</th>
+                    <th className="p-3 w-20 text-center">الكمية</th>
+                    <th className="p-3 text-center">قبل الضريبة</th>
+                    <th className="p-3 text-center">ضريبة 15%</th>
+                    <th className="p-3 text-center">الإجمالي شامل الضريبة</th>
+                    <th className="p-3 w-12 text-center">حذف</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-800">
+                  {calculatedItems.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="p-8 text-center text-slate-400 font-medium">
+                        لا توجد بنود مضافة بعد — ابحث في المستودع أو أضف قطعة من النموذج أعلاه لتظهر هنا.
+                      </td>
+                    </tr>
+                  ) : (
+                    calculatedItems.map((item, idx) => (
+                      <tr key={item.id} className={idx % 2 === 0 ? 'bg-white hover:bg-blue-50/40' : 'bg-slate-50/60 hover:bg-blue-50/40'}>
+                        <td className="p-2.5 text-center font-mono text-slate-500">{item.index}</td>
+                        <td className="p-2.5">
+                          <input
+                            type="text"
+                            value={item.sku || ''}
+                            onChange={(e) => updateItemField(item.id, 'sku', e.target.value)}
+                            className="w-28 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-mono text-blue-700 text-xs font-bold focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                          />
+                        </td>
+                        <td className="p-2.5">
+                          <input
+                            type="text"
+                            value={item.name || ''}
+                            onChange={(e) => updateItemField(item.id, 'name', e.target.value)}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-900 font-medium text-xs focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                          />
+                        </td>
+                        <td className="p-2.5 text-center">
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={item.priceInclusive}
+                            onChange={(e) => updateItemField(item.id, 'priceInclusive', e.target.value)}
+                            className="w-24 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-center font-mono text-emerald-700 text-xs font-bold focus:bg-white focus:border-emerald-600 focus:outline-hidden"
+                          />
+                        </td>
+                        <td className="p-2.5 text-center">
+                          <input
+                            type="number"
+                            min="1"
+                            value={item.qty}
+                            onChange={(e) => updateItemField(item.id, 'qty', e.target.value)}
+                            className="w-16 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-center font-mono text-slate-900 text-xs font-bold focus:bg-white focus:border-blue-600 focus:outline-hidden"
+                          />
+                        </td>
+                        <td className="p-2.5 text-center font-mono text-slate-600">{formatNum(item.totalBeforeTax, 2)}</td>
+                        <td className="p-2.5 text-center font-mono text-slate-500">{formatNum(item.vatAmount, 2)}</td>
+                        <td className="p-2.5 text-center font-mono font-black text-slate-900">
+                          {formatNum(item.totalWithVat, 2)} ر.س
+                        </td>
+                        <td className="p-2.5 text-center">
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.id)}
+                            className="text-slate-400 hover:text-rose-600 p-1 cursor-pointer transition-colors"
+                            title="حذف هذا البند"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                <div>
+                  <span className="text-slate-500">قبل الضريبة: </span>
+                  <strong className="font-mono text-slate-800">{formatNum(totals.totalBeforeTax, 2)} ر.س</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500">ضريبة 15%: </span>
+                  <strong className="font-mono text-slate-800">{formatNum(totals.totalVat, 2)} ر.س</strong>
+                </div>
+                <div className="bg-white border border-emerald-200 px-3 py-1.5 rounded-xl">
+                  <span className="text-slate-600 font-bold">الإجمالي النهائي: </span>
+                  <strong className="font-mono text-sm font-black text-emerald-700">{formatNum(totals.totalWithVat, 2)} ر.س</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={!hasPreviewData}
+                onClick={() => hasPreviewData && setViewMode('preview')}
+                className={`px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition-all ${
+                  hasPreviewData
+                    ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md cursor-pointer'
+                    : 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                }`}
+              >
+                <Eye className="w-4 h-4" />
+                <span>{hasPreviewData ? 'معاينة وطباعة العرض الرسمي A4 ✓' : 'أدخل اسم العميل وصنفاً واحداً للمعاينة'}</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
-
       {/* ───────────────────────────────────────────────────────────── */}
       {/* ── OFFICIAL A4 PRINT DOCUMENT (ULTRA CLEAN EXECUTIVE LOOK) ── */}
       {/* ───────────────────────────────────────────────────────────── */}
       <div className="max-w-[1020px] mx-auto overflow-hidden print:overflow-visible print:max-w-none print:m-0 print:p-0 print-container-wrapper">
         <div
           className={`${
-            viewMode === 'preview' ? 'block' : 'hidden print:block'
+            viewMode === 'preview' && hasPreviewData ? 'block' : 'hidden print:block'
           } print-a4-sheet bg-white text-slate-900 border border-slate-300 rounded-2xl p-6 sm:p-10 shadow-xl space-y-4 font-sans`}
-          style={viewMode === 'preview' ? { minHeight: '297mm' } : undefined}
+          style={viewMode === 'preview' && hasPreviewData ? { minHeight: '297mm' } : undefined}
         >
           {/* ── 1. TOP HEADER (الترويسة الرسمية لشركة درة للسيارات) ── */}
           <div className="flex items-start justify-between border-b-2 border-slate-800 pb-3 gap-4">

@@ -43,7 +43,8 @@ import {
   ShieldCheck,
   Sparkles,
   Timer,
-  Archive
+  Archive,
+  Loader2
 } from 'lucide-react';
 import doraLogo from '../assets/dora_logo.png';
 import { useBIAuth } from '../auth/BIAuthContext';
@@ -74,11 +75,11 @@ export default function CustomerOrders() {
   // Branch isolation based on logged-in user
   // Khaled -> Main Branch only
   // Abdulaziz -> Rawaf Branch only
-  // Saleh -> Kia Branch only
-  // Admin / Owner / Fahad -> null (All branches accessible)
+  // Saleh & Taha -> Kia Branch strictly locked
+  // Admin / Owner -> null (All branches accessible)
   const assignedBranch = useMemo(() => getUserAssignedBranch(user), [user]);
   const userStaffRoleTitle = useMemo(() => getUserBranchStaffTitle(user), [user]);
-  const isAdmin = !assignedBranch;
+  const isAdmin = !assignedBranch && (user?.role === 'ADMIN' || user?.role === 'OWNER');
 
   const [orders, setOrders] = useState(getLocalCustomerOrders);
   const [syncStatus, setSyncStatus] = useState('synced'); // 'synced' | 'saving' | 'offline'
@@ -86,6 +87,7 @@ export default function CustomerOrders() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [branchFilter, setBranchFilter] = useState(assignedBranch || 'ALL');
   const [orderTypeFilter, setOrderTypeFilter] = useState('ALL'); // 'ALL' | 'LOCAL' | 'KOREA'
+  const [recentDeliveredIds, setRecentDeliveredIds] = useState([]);
 
   // Persistent View Mode per user account ('cards' | 'compact' | 'list')
   const accountIdentifier = useMemo(() => {
@@ -129,12 +131,12 @@ export default function CustomerOrders() {
   const [printOrder, setPrintOrder] = useState(null);
   const [toastMsg, setToastMsg] = useState(null);
 
-  // If assignedBranch exists, lock the branch filter to it
+  // If assignedBranch exists and user is not admin/purchasing manager, lock branch filter
   useEffect(() => {
-    if (assignedBranch) {
+    if (assignedBranch && !isAdmin) {
       setBranchFilter(assignedBranch);
     }
-  }, [assignedBranch]);
+  }, [assignedBranch, isAdmin]);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -170,9 +172,9 @@ export default function CustomerOrders() {
     notes: ''
   });
 
-  const showToast = (msg) => {
-    setToastMsg(msg);
-    setTimeout(() => setToastMsg(null), 3000);
+  const showToast = (toast) => {
+    setToastMsg(toast);
+    setTimeout(() => setToastMsg(null), 5000);
   };
 
   // Load catalog and sync with server
@@ -216,16 +218,28 @@ export default function CustomerOrders() {
       .slice(0, 10);
   }, [catalogSearch, allCatalogParts]);
 
+  const isSameBranch = (branchA, branchB) => {
+    if (!branchA || !branchB) return false;
+    if (branchA === branchB) return true;
+    const a = String(branchA).trim();
+    const b = String(branchB).trim();
+    if (a === b) return true;
+    if (a.includes('كيا') && b.includes('كيا')) return true;
+    if (a.includes('رواف') && b.includes('رواف')) return true;
+    if ((a.includes('سليم') || a.includes('رئيسي')) && (b.includes('سليم') || b.includes('رئيسي'))) return true;
+    return false;
+  };
+
   // Base scope of orders visible to the user, scoped to current branch selection
   const visibleScopeOrders = useMemo(() => {
     let list = orders;
     if (assignedBranch) {
       // Strictly isolate to the logged-in branch employee
-      return list.filter((o) => (o.branch || BRANCHES[0]) === assignedBranch);
+      return list.filter((o) => isSameBranch(o.branch || BRANCHES[0], assignedBranch));
     }
     // For Admin / Owner: apply branchFilter so all pills, stats, and counts match the selected branch
     if (isAdmin && branchFilter !== 'ALL') {
-      return list.filter((o) => (o.branch || BRANCHES[0]) === branchFilter);
+      return list.filter((o) => isSameBranch(o.branch || BRANCHES[0], branchFilter));
     }
     return list;
   }, [orders, assignedBranch, isAdmin, branchFilter]);
@@ -261,8 +275,8 @@ export default function CustomerOrders() {
 
       // Status filter & Overdue filter & Archive separation
       if (statusFilter === 'ALL') {
-        // "جميع الحالات" / Default active view: only show ongoing/active orders, exclude DELIVERED
-        if (o.status === 'DELIVERED') return false;
+        // "جميع الحالات" / Default active view: only show ongoing/active orders, exclude DELIVERED unless marked delivered in current session
+        if (o.status === 'DELIVERED' && !recentDeliveredIds.includes(String(o.id))) return false;
       } else if (statusFilter === 'OVERDUE_48H') {
         // "معلقة > 48 ساعة"
         const delay = getOrderDelayStatus(o);
@@ -520,14 +534,32 @@ export default function CustomerOrders() {
       0
     );
 
+    const oldStatus = editingOrder?.status;
+    const newStatus = formData.status || 'UNDER_ORDER';
+    const staffName = user?.name || user?.username || 'مدير المشتريات';
+
+    let statusHistory = Array.isArray(editingOrder?.statusHistory) ? [...editingOrder.statusHistory] : [];
+    if (editingOrder && oldStatus && newStatus && oldStatus !== newStatus) {
+      statusHistory.push({
+        status: newStatus,
+        time: new Date().toISOString(),
+        by: staffName,
+        note: formData.notes ? `تغيير الحالة إلى [${ORDER_STATUSES[newStatus]?.label || newStatus}] - ${formData.notes}` : `تحديث الحالة إلى [${ORDER_STATUSES[newStatus]?.label || newStatus}]`
+      });
+    }
+
+    const branchToSave = (!isAdmin && assignedBranch) ? assignedBranch : (formData.branch || BRANCHES[0]);
+
     const payload = {
       ...formData,
-      branch: assignedBranch || formData.branch || BRANCHES[0],
+      status: newStatus,
+      branch: branchToSave,
       branchStaffRole: formData.branchStaffRole || userStaffRoleTitle,
       receivingStaffName: formData.receivingStaffName?.trim() || '',
       recordedByUser: user?.username || 'user',
       totalAmount,
-      deposit: Number(formData.deposit) || 0
+      deposit: Number(formData.deposit) || 0,
+      statusHistory
     };
 
     const saved = upsertCustomerOrder(payload);
@@ -541,9 +573,19 @@ export default function CustomerOrders() {
         }
         return [saved, ...prev];
       });
+
+      if (newStatus === 'DELIVERED') {
+        setRecentDeliveredIds((prev) => [...prev, String(saved.id)]);
+        showToast({
+          message: `✓ تم تسليم/شحن الطلب #${saved.orderNumber || saved.id} بنجاح ونقله إلى «الأرشيف»`,
+          actionLabel: 'الانتقال للأرشيف',
+          onAction: () => setStatusFilter('DELIVERED')
+        });
+      } else {
+        showToast('✓ تم حفظ وتحديث بيانات طلب العميل بنجاح والمزامنة سحابياً');
+      }
     }
     setIsModalOpen(false);
-    showToast('✓ تم حفظ طلب العميل بنجاح والمزامنة سحابياً');
   };
 
   // Status Confirmation Modal State (زر تأكيد لحالة الطلب عند تغييرها)
@@ -554,10 +596,11 @@ export default function CustomerOrders() {
     newStatus: '',
     note: ''
   });
+  const [isSavingStatus, setIsSavingStatus] = useState(false);
 
   // Open Confirmation Modal before any status transition
   const openStatusConfirmation = (order, newStatus) => {
-    if (!order || !newStatus || order.status === newStatus) return;
+    if (!order || !newStatus || order.status === newStatus || isSavingStatus) return;
     setStatusConfirmModal({
       isOpen: true,
       order,
@@ -567,35 +610,61 @@ export default function CustomerOrders() {
     });
   };
 
-  // Confirm and apply the status update
-  const handleConfirmStatusChange = () => {
-    if (!statusConfirmModal.order || !statusConfirmModal.newStatus) return;
+  // Confirm and apply the status update with server await
+  const handleConfirmStatusChange = async () => {
+    if (!statusConfirmModal.order || !statusConfirmModal.newStatus || isSavingStatus) return;
     const { order, newStatus, note } = statusConfirmModal;
-    const staffName = user?.name || user?.username || 'موظف درة السيارة';
-    const updated = updateCustomerOrderStatus(order.id, newStatus, staffName, note);
-    if (updated) {
-      setOrders((prev) =>
-        prev.map((o) => (String(o.id) === String(order.id) ? updated : o))
-      );
-      if (newStatus === 'DELIVERED') {
-        showToast(`✓ تم تأكيد تسليم/شحن الطلب #${order.orderNumber || order.id} ونقله إلى الأرشيف`);
-      } else {
-        showToast(`✓ تم تأكيد تغيير حالة الطلب #${order.orderNumber || order.id} إلى [${ORDER_STATUSES[newStatus]?.label}]`);
+    const staffName = user?.name || user?.username || 'مسؤول الفرع';
+    setIsSavingStatus(true);
+    try {
+      const updated = await updateCustomerOrderStatus(order.id, newStatus, staffName, note);
+      if (updated) {
+        setOrders((prev) =>
+          prev.map((o) => (String(o.id) === String(order.id) ? { ...o, ...updated } : o))
+        );
+        if (newStatus === 'DELIVERED') {
+          setRecentDeliveredIds((prev) => [...prev, String(order.id)]);
+          showToast({
+            message: `✓ تم تأكيد تسليم/شحن الطلب #${order.orderNumber || order.id} ونقله إلى «الأرشيف»`,
+            actionLabel: 'الانتقال للأرشيف',
+            onAction: () => setStatusFilter('DELIVERED')
+          });
+        } else {
+          showToast(`✓ تم تأكيد تغيير حالة الطلب #${order.orderNumber || order.id} إلى [${ORDER_STATUSES[newStatus]?.label}]`);
+        }
       }
+      setStatusConfirmModal({ isOpen: false, order: null, currentStatus: '', newStatus: '', note: '' });
+    } catch (err) {
+      console.error('Failed to confirm status update:', err);
+      showToast('⚠️ تعذر تحديث الحالة على الخادم. تحقق من الاتصال وأعد المحاولة.');
+    } finally {
+      setIsSavingStatus(false);
     }
-    setStatusConfirmModal({ isOpen: false, order: null, currentStatus: '', newStatus: '', note: '' });
   };
 
   // Direct Status Update for any order (legacy / fallback)
-  const handleUpdateOrderStatus = (orderId, newStatus, note = '') => {
+  const handleUpdateOrderStatus = async (orderId, newStatus, note = '') => {
     if (!newStatus) return;
-    const staffName = user?.name || user?.username || 'موظف درة السيارة';
-    const updated = updateCustomerOrderStatus(orderId, newStatus, staffName, note);
-    if (updated) {
-      setOrders((prev) =>
-        prev.map((o) => (String(o.id) === String(orderId) ? updated : o))
-      );
-      showToast(`✓ تم تحديث حالة الطلب إلى [${ORDER_STATUSES[newStatus]?.label}]`);
+    const staffName = user?.name || user?.username || 'مسؤول الفرع';
+    try {
+      const updated = await updateCustomerOrderStatus(orderId, newStatus, staffName, note);
+      if (updated) {
+        setOrders((prev) =>
+          prev.map((o) => (String(o.id) === String(orderId) ? { ...o, ...updated } : o))
+        );
+        if (newStatus === 'DELIVERED') {
+          setRecentDeliveredIds((prev) => [...prev, String(orderId)]);
+          showToast({
+            message: `✓ تم تحديث حالة الطلب إلى [تم التسليم / الشحن] ونقله إلى «الأرشيف»`,
+            actionLabel: 'الانتقال للأرشيف',
+            onAction: () => setStatusFilter('DELIVERED')
+          });
+        } else {
+          showToast(`✓ تم تحديث حالة الطلب إلى [${ORDER_STATUSES[newStatus]?.label}]`);
+        }
+      }
+    } catch (err) {
+      console.error('Direct status update failed:', err);
     }
   };
 
@@ -645,9 +714,23 @@ export default function CustomerOrders() {
 
       {/* ── Toast ── */}
       {toastMsg && (
-        <div className="fixed bottom-6 left-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3 no-print animate-fade-in">
+        <div className="fixed bottom-6 left-6 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-3.5 no-print animate-fade-in max-w-md">
           <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="text-sm font-bold">{toastMsg}</span>
+          <span className="text-xs sm:text-sm font-bold flex-1">
+            {typeof toastMsg === 'string' ? toastMsg : toastMsg.message}
+          </span>
+          {typeof toastMsg === 'object' && toastMsg?.actionLabel && (
+            <button
+              type="button"
+              onClick={() => {
+                toastMsg.onAction?.();
+                setToastMsg(null);
+              }}
+              className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 shrink-0"
+            >
+              {toastMsg.actionLabel}
+            </button>
+          )}
         </div>
       )}
 
@@ -1949,6 +2032,14 @@ export default function CustomerOrders() {
                 </div>
               </div>
 
+              {/* Delivered Archive Notice */}
+              {statusConfirmModal.newStatus === 'DELIVERED' && (
+                <div className="bg-emerald-50 border border-emerald-300 text-emerald-950 rounded-2xl p-3 text-xs font-bold flex items-center gap-2.5">
+                  <Archive className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>ملاحظة: عند تأكيد التسليم، ينتقل الطلب مباشرة إلى تبويب «الأرشيف (المسلّم والمشحون)» تلقائياً.</span>
+                </div>
+              )}
+
               {/* Optional Note */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
@@ -1967,18 +2058,29 @@ export default function CustomerOrders() {
               <div className="flex items-center gap-2 pt-2">
                 <button
                   type="button"
+                  disabled={isSavingStatus}
                   onClick={() => setStatusConfirmModal({ isOpen: false, order: null, currentStatus: '', newStatus: '', note: '' })}
-                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-50 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                 >
                   إلغاء التراجع
                 </button>
                 <button
                   type="button"
+                  disabled={isSavingStatus}
                   onClick={handleConfirmStatusChange}
-                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
+                  className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-95 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>تأكيد تغيير حالة الطلب</span>
+                  {isSavingStatus ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>جاري تأكيد وتحديث السيرفر...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>{statusConfirmModal.newStatus === 'DELIVERED' ? 'تأكيد التسليم ونقله للأرشيف' : 'تأكيد تغيير حالة الطلب'}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -2107,7 +2209,7 @@ export default function CustomerOrders() {
                   {/* Branch field */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">الفرع المسجل فيه الطلب</label>
-                    {assignedBranch ? (
+                    {(assignedBranch && !isAdmin) ? (
                       <div className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 flex items-center justify-between">
                         <span>{assignedBranch}</span>
                         <Lock className="w-3.5 h-3.5 text-slate-500" />

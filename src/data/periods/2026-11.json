@@ -1,0 +1,843 @@
+{
+  "periodId": "p-2026-11",
+  "periodKey": "2026-11",
+  "generatedAt": "2026-12-01T08:25:06.894Z",
+  "sourceFolder": "ملفات تقارير الحملات\\شهر 11 2026",
+  "branches": {
+    "main": {
+      "orders": 1805,
+      "grossSales": 344765.15,
+      "grossSalesWithVat": 396470.18,
+      "returns": 36383.46,
+      "returnsWithVat": 41840.98,
+      "revenue": 308381.69,
+      "revenueWithVat": 354629.2,
+      "targetRevenue": 350000,
+      "targetAchievement": 101.32,
+      "sallaOrders": 0,
+      "sallaRevenue": 0,
+      "paymentMethods": {
+        "بطاقة ائتمان": {
+          "amount": 215250.35,
+          "pct": 62.4
+        },
+        "نقد": {
+          "amount": 74226.97,
+          "pct": 21.5
+        },
+        "آجل": {
+          "amount": 34661.75,
+          "pct": 10.1
+        },
+        "تحويل": {
+          "amount": 20626.09,
+          "pct": 6
+        }
+      },
+      "dailySales": [
+        {
+          "day": 1,
+          "revenue": 12948,
+          "cogs": 8999,
+          "grossProfit": 3949,
+          "orders": 72,
+          "customers": 63
+        },
+        {
+          "day": 2,
+          "revenue": 19703,
+          "cogs": 13694,
+          "grossProfit": 6009,
+          "orders": 65,
+          "customers": 57
+        },
+        {
+          "day": 3,
+          "revenue": 9314,
+          "cogs": 6473,
+          "grossProfit": 2841,
+          "orders": 57,
+          "customers": 50
+        },
+        {
+          "day": 4,
+          "revenue": 14830,
+          "cogs": 10307,
+          "grossProfit": 4523,
+          "orders": 67,
+          "customers": 59
+        },
+        {
+          "day": 5,
+          "revenue": 12770,
+          "cogs": 8875,
+          "grossProfit": 3895,
+          "orders": 67,
+          "customers": 59
+        },
+        {
+          "day": 6,
+          "revenue": 2460,
+          "cogs": 1710,
+          "grossProfit": 750,
+          "orders": 18,
+          "customers": 16
+        },
+        {
+          "day": 7,
+          "revenue": 13384,
+          "cogs": 9302,
+          "grossProfit": 4082,
+          "orders": 81,
+          "customers": 71
+        },
+        {
+          "day": 8,
+          "revenue": 12117,
+          "cogs": 8421,
+          "grossProfit": 3696,
+          "orders": 64,
+          "customers": 56
+        },
+        {
+          "day": 9,
+          "revenue": 10167,
+          "cogs": 7066,
+          "grossProfit": 3101,
+          "orders": 59,
+          "customers": 52
+        },
+        {
+          "day": 10,
+          "revenue": 14463,
+          "cogs": 10052,
+          "grossProfit": 4411,
+          "orders": 62,
+          "customers": 55
+        },
+        {
+          "day": 11,
+          "revenue": 12117,
+          "cogs": 8421,
+          "grossProfit": 3696,
+          "orders": 65,
+          "customers": 57
+        },
+        {
+          "day": 12,
+          "revenue": 10544,
+          "cogs": 7328,
+          "grossProfit": 3216,
+          "orders": 88,
+          "customers": 77
+        },
+        {
+          "day": 13,
+          "revenue": 4512,
+          "cogs": 3136,
+          "grossProfit": 1376,
+          "orders": 30,
+          "customers": 26
+        },
+        {
+          "day": 14,
+          "revenue": 12164,
+          "cogs": 8454,
+          "grossProfit": 3710,
+          "orders": 64,
+          "customers": 56
+        },
+        {
+          "day": 15,
+          "revenue": 14276,
+          "cogs": 9922,
+          "grossProfit": 4354,
+          "orders": 63,
+          "customers": 55
+        },
+        {
+          "day": 16,
+          "revenue": 12287,
+          "cogs": 8539,
+          "grossProfit": 3748,
+          "orders": 51,
+          "customers": 45
+        },
+        {
+          "day": 17,
+          "revenue": 14717,
+          "cogs": 10228,
+          "grossProfit": 4489,
+          "orders": 59,
+          "customers": 52
+        },
+        {
+          "day": 18,
+          "revenue": 12624,
+          "cogs": 8774,
+          "grossProfit": 3850,
+          "orders": 77,
+          "customers": 68
+        },
+        {
+          "day": 19,
+          "revenue": 14523,
+          "cogs": 10093,
+          "grossProfit": 4430,
+          "orders": 69,
+          "customers": 61
+        },
+        {
+          "day": 20,
+          "revenue": 1250,
+          "cogs": 869,
+          "grossProfit": 381,
+          "orders": 10,
+          "customers": 9
+        },
+        {
+          "day": 21,
+          "revenue": 10998,
+          "cogs": 7644,
+          "grossProfit": 3354,
+          "orders": 62,
+          "customers": 55
+        },
+        {
+          "day": 22,
+          "revenue": 9140,
+          "cogs": 6352,
+          "grossProfit": 2788,
+          "orders": 56,
+          "customers": 49
+        },
+        {
+          "day": 23,
+          "revenue": 14194,
+          "cogs": 9865,
+          "grossProfit": 4329,
+          "orders": 62,
+          "customers": 55
+        },
+        {
+          "day": 24,
+          "revenue": 12985,
+          "cogs": 9025,
+          "grossProfit": 3960,
+          "orders": 70,
+          "customers": 62
+        },
+        {
+          "day": 25,
+          "revenue": 10376,
+          "cogs": 7211,
+          "grossProfit": 3165,
+          "orders": 66,
+          "customers": 58
+        },
+        {
+          "day": 26,
+          "revenue": 10029,
+          "cogs": 6970,
+          "grossProfit": 3059,
+          "orders": 64,
+          "customers": 56
+        },
+        {
+          "day": 27,
+          "revenue": 3236,
+          "cogs": 2249,
+          "grossProfit": 987,
+          "orders": 26,
+          "customers": 23
+        },
+        {
+          "day": 28,
+          "revenue": 18914,
+          "cogs": 13145,
+          "grossProfit": 5769,
+          "orders": 85,
+          "customers": 75
+        },
+        {
+          "day": 29,
+          "revenue": 12573,
+          "cogs": 8738,
+          "grossProfit": 3835,
+          "orders": 65,
+          "customers": 57
+        },
+        {
+          "day": 30,
+          "revenue": 11151,
+          "cogs": 7750,
+          "grossProfit": 3401,
+          "orders": 61,
+          "customers": 54
+        }
+      ]
+    },
+    "al-rawaf": {
+      "orders": 952,
+      "grossSales": 232802.23,
+      "grossSalesWithVat": 267722.5,
+      "returns": 32553.04,
+      "returnsWithVat": 37436,
+      "revenue": 200249.19,
+      "revenueWithVat": 230286.5,
+      "targetRevenue": 250000,
+      "targetAchievement": 92.11,
+      "sallaOrders": 5,
+      "sallaRevenue": 2304.35,
+      "paymentMethods": {
+        "بطاقة ائتمان": {
+          "amount": 121309.57,
+          "pct": 52.1
+        },
+        "نقد": {
+          "amount": 41943.49,
+          "pct": 18
+        },
+        "تحويل": {
+          "amount": 27091.3,
+          "pct": 11.6
+        },
+        "آجل": {
+          "amount": 42457.87,
+          "pct": 18.2
+        }
+      },
+      "dailySales": [
+        {
+          "day": 1,
+          "revenue": 9657,
+          "cogs": 6712,
+          "grossProfit": 2945,
+          "orders": 50,
+          "customers": 44
+        },
+        {
+          "day": 2,
+          "revenue": 9813,
+          "cogs": 6820,
+          "grossProfit": 2993,
+          "orders": 49,
+          "customers": 43
+        },
+        {
+          "day": 3,
+          "revenue": 13784,
+          "cogs": 9580,
+          "grossProfit": 4204,
+          "orders": 38,
+          "customers": 33
+        },
+        {
+          "day": 4,
+          "revenue": 7038,
+          "cogs": 4891,
+          "grossProfit": 2147,
+          "orders": 37,
+          "customers": 33
+        },
+        {
+          "day": 5,
+          "revenue": 8081,
+          "cogs": 5616,
+          "grossProfit": 2465,
+          "orders": 29,
+          "customers": 26
+        },
+        {
+          "day": 6,
+          "revenue": 552,
+          "cogs": 384,
+          "grossProfit": 168,
+          "orders": 6,
+          "customers": 5
+        },
+        {
+          "day": 7,
+          "revenue": 5759,
+          "cogs": 4003,
+          "grossProfit": 1756,
+          "orders": 36,
+          "customers": 32
+        },
+        {
+          "day": 8,
+          "revenue": 5846,
+          "cogs": 4063,
+          "grossProfit": 1783,
+          "orders": 43,
+          "customers": 38
+        },
+        {
+          "day": 9,
+          "revenue": 9869,
+          "cogs": 6859,
+          "grossProfit": 3010,
+          "orders": 37,
+          "customers": 33
+        },
+        {
+          "day": 10,
+          "revenue": 7954,
+          "cogs": 5528,
+          "grossProfit": 2426,
+          "orders": 35,
+          "customers": 31
+        },
+        {
+          "day": 11,
+          "revenue": 10206,
+          "cogs": 7093,
+          "grossProfit": 3113,
+          "orders": 43,
+          "customers": 38
+        },
+        {
+          "day": 12,
+          "revenue": 17275,
+          "cogs": 12006,
+          "grossProfit": 5269,
+          "orders": 56,
+          "customers": 49
+        },
+        {
+          "day": 13,
+          "revenue": 539,
+          "cogs": 375,
+          "grossProfit": 164,
+          "orders": 4,
+          "customers": 4
+        },
+        {
+          "day": 14,
+          "revenue": 8617,
+          "cogs": 5989,
+          "grossProfit": 2628,
+          "orders": 28,
+          "customers": 25
+        },
+        {
+          "day": 15,
+          "revenue": 9691,
+          "cogs": 6735,
+          "grossProfit": 2956,
+          "orders": 35,
+          "customers": 31
+        },
+        {
+          "day": 16,
+          "revenue": 8428,
+          "cogs": 5857,
+          "grossProfit": 2571,
+          "orders": 29,
+          "customers": 26
+        },
+        {
+          "day": 17,
+          "revenue": 10147,
+          "cogs": 7052,
+          "grossProfit": 3095,
+          "orders": 28,
+          "customers": 25
+        },
+        {
+          "day": 18,
+          "revenue": 6986,
+          "cogs": 4855,
+          "grossProfit": 2131,
+          "orders": 30,
+          "customers": 26
+        },
+        {
+          "day": 19,
+          "revenue": 4029,
+          "cogs": 2800,
+          "grossProfit": 1229,
+          "orders": 23,
+          "customers": 20
+        },
+        {
+          "day": 20,
+          "revenue": 674,
+          "cogs": 468,
+          "grossProfit": 206,
+          "orders": 6,
+          "customers": 5
+        },
+        {
+          "day": 21,
+          "revenue": 4260,
+          "cogs": 2961,
+          "grossProfit": 1299,
+          "orders": 22,
+          "customers": 19
+        },
+        {
+          "day": 22,
+          "revenue": 12506,
+          "cogs": 8692,
+          "grossProfit": 3814,
+          "orders": 43,
+          "customers": 38
+        },
+        {
+          "day": 23,
+          "revenue": 12649,
+          "cogs": 8791,
+          "grossProfit": 3858,
+          "orders": 47,
+          "customers": 41
+        },
+        {
+          "day": 24,
+          "revenue": 8386,
+          "cogs": 5828,
+          "grossProfit": 2558,
+          "orders": 22,
+          "customers": 19
+        },
+        {
+          "day": 25,
+          "revenue": 6657,
+          "cogs": 4627,
+          "grossProfit": 2030,
+          "orders": 27,
+          "customers": 24
+        },
+        {
+          "day": 26,
+          "revenue": 10060,
+          "cogs": 6992,
+          "grossProfit": 3068,
+          "orders": 52,
+          "customers": 46
+        },
+        {
+          "day": 27,
+          "revenue": 572,
+          "cogs": 398,
+          "grossProfit": 174,
+          "orders": 5,
+          "customers": 4
+        },
+        {
+          "day": 28,
+          "revenue": 7390,
+          "cogs": 5136,
+          "grossProfit": 2254,
+          "orders": 38,
+          "customers": 33
+        },
+        {
+          "day": 29,
+          "revenue": 7946,
+          "cogs": 5522,
+          "grossProfit": 2424,
+          "orders": 30,
+          "customers": 26
+        },
+        {
+          "day": 30,
+          "revenue": 7432,
+          "cogs": 5165,
+          "grossProfit": 2267,
+          "orders": 24,
+          "customers": 21
+        }
+      ]
+    },
+    "kia": {
+      "orders": 510,
+      "grossSales": 203113.09,
+      "grossSalesWithVat": 233580.04,
+      "returns": 24674.78,
+      "returnsWithVat": 28376,
+      "revenue": 178438.31,
+      "revenueWithVat": 205204.04,
+      "targetRevenue": 200000,
+      "targetAchievement": 102.6,
+      "sallaOrders": 18,
+      "sallaRevenue": 8147.83,
+      "paymentMethods": {
+        "نقد": {
+          "amount": 44893.05,
+          "pct": 22.1
+        },
+        "بطاقة ائتمان": {
+          "amount": 68171.34,
+          "pct": 33.6
+        },
+        "آجل": {
+          "amount": 58802.61,
+          "pct": 29
+        },
+        "تحويل": {
+          "amount": 31246.09,
+          "pct": 15.4
+        }
+      },
+      "dailySales": [
+        {
+          "day": 1,
+          "revenue": 16304,
+          "cogs": 11331,
+          "grossProfit": 4973,
+          "orders": 30,
+          "customers": 26
+        },
+        {
+          "day": 2,
+          "revenue": 11152,
+          "cogs": 7751,
+          "grossProfit": 3401,
+          "orders": 18,
+          "customers": 16
+        },
+        {
+          "day": 3,
+          "revenue": 9409,
+          "cogs": 6539,
+          "grossProfit": 2870,
+          "orders": 24,
+          "customers": 21
+        },
+        {
+          "day": 4,
+          "revenue": 12722,
+          "cogs": 8842,
+          "grossProfit": 3880,
+          "orders": 23,
+          "customers": 20
+        },
+        {
+          "day": 5,
+          "revenue": 4013,
+          "cogs": 2789,
+          "grossProfit": 1224,
+          "orders": 17,
+          "customers": 15
+        },
+        {
+          "day": 6,
+          "revenue": 0,
+          "cogs": 0,
+          "grossProfit": 0,
+          "orders": 0,
+          "customers": 0
+        },
+        {
+          "day": 7,
+          "revenue": 6296,
+          "cogs": 4376,
+          "grossProfit": 1920,
+          "orders": 16,
+          "customers": 14
+        },
+        {
+          "day": 8,
+          "revenue": 4300,
+          "cogs": 2989,
+          "grossProfit": 1311,
+          "orders": 17,
+          "customers": 15
+        },
+        {
+          "day": 9,
+          "revenue": 3578,
+          "cogs": 2487,
+          "grossProfit": 1091,
+          "orders": 14,
+          "customers": 12
+        },
+        {
+          "day": 10,
+          "revenue": 9870,
+          "cogs": 6860,
+          "grossProfit": 3010,
+          "orders": 23,
+          "customers": 20
+        },
+        {
+          "day": 11,
+          "revenue": 6619,
+          "cogs": 4600,
+          "grossProfit": 2019,
+          "orders": 28,
+          "customers": 25
+        },
+        {
+          "day": 12,
+          "revenue": 10520,
+          "cogs": 7311,
+          "grossProfit": 3209,
+          "orders": 25,
+          "customers": 22
+        },
+        {
+          "day": 13,
+          "revenue": 384,
+          "cogs": 267,
+          "grossProfit": 117,
+          "orders": 4,
+          "customers": 4
+        },
+        {
+          "day": 14,
+          "revenue": 11000,
+          "cogs": 7645,
+          "grossProfit": 3355,
+          "orders": 20,
+          "customers": 18
+        },
+        {
+          "day": 15,
+          "revenue": 5927,
+          "cogs": 4119,
+          "grossProfit": 1808,
+          "orders": 14,
+          "customers": 12
+        },
+        {
+          "day": 16,
+          "revenue": 5364,
+          "cogs": 3728,
+          "grossProfit": 1636,
+          "orders": 18,
+          "customers": 16
+        },
+        {
+          "day": 17,
+          "revenue": 4552,
+          "cogs": 3164,
+          "grossProfit": 1388,
+          "orders": 17,
+          "customers": 15
+        },
+        {
+          "day": 18,
+          "revenue": 9930,
+          "cogs": 6901,
+          "grossProfit": 3029,
+          "orders": 17,
+          "customers": 15
+        },
+        {
+          "day": 19,
+          "revenue": 10557,
+          "cogs": 7337,
+          "grossProfit": 3220,
+          "orders": 24,
+          "customers": 21
+        },
+        {
+          "day": 20,
+          "revenue": 85,
+          "cogs": 59,
+          "grossProfit": 26,
+          "orders": 1,
+          "customers": 1
+        },
+        {
+          "day": 21,
+          "revenue": 3121,
+          "cogs": 2169,
+          "grossProfit": 952,
+          "orders": 14,
+          "customers": 12
+        },
+        {
+          "day": 22,
+          "revenue": 6896,
+          "cogs": 4793,
+          "grossProfit": 2103,
+          "orders": 18,
+          "customers": 16
+        },
+        {
+          "day": 23,
+          "revenue": 5980,
+          "cogs": 4156,
+          "grossProfit": 1824,
+          "orders": 16,
+          "customers": 14
+        },
+        {
+          "day": 24,
+          "revenue": 5360,
+          "cogs": 3725,
+          "grossProfit": 1635,
+          "orders": 15,
+          "customers": 13
+        },
+        {
+          "day": 25,
+          "revenue": 4391,
+          "cogs": 3052,
+          "grossProfit": 1339,
+          "orders": 15,
+          "customers": 13
+        },
+        {
+          "day": 26,
+          "revenue": 6270,
+          "cogs": 4358,
+          "grossProfit": 1912,
+          "orders": 24,
+          "customers": 21
+        },
+        {
+          "day": 27,
+          "revenue": 664,
+          "cogs": 461,
+          "grossProfit": 203,
+          "orders": 4,
+          "customers": 4
+        },
+        {
+          "day": 28,
+          "revenue": 2457,
+          "cogs": 1708,
+          "grossProfit": 749,
+          "orders": 13,
+          "customers": 11
+        },
+        {
+          "day": 29,
+          "revenue": 18209,
+          "cogs": 12655,
+          "grossProfit": 5554,
+          "orders": 22,
+          "customers": 19
+        },
+        {
+          "day": 30,
+          "revenue": 7184,
+          "cogs": 4993,
+          "grossProfit": 2191,
+          "orders": 19,
+          "customers": 17
+        }
+      ]
+    }
+  },
+  "totals": {
+    "orders": 3267,
+    "grossSales": 780680.47,
+    "returns": 93611.28,
+    "netRevenueExclVat": 687069.19,
+    "netRevenueWithVat": 790119.74,
+    "targetRevenue": 800000,
+    "targetAchievementPct": 98.76,
+    "sallaOrders": 43,
+    "sallaGrossSales": 32002,
+    "sallaDiscounts": 252.96,
+    "sallaSubtotal": 31749.04,
+    "sallaRevenueExclVat": 29697.95,
+    "sallaVisits": 11926,
+    "sallaAOV": 738.35
+  }
+}

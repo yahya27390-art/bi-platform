@@ -29,6 +29,69 @@ import doraLogo from '../../assets/dora_logo.png';
 
 // Authentic Audited Financial Flow Configs (August & September 2026)
 const SANKEY_CONFIGS = {
+  'p-2026-11': {
+    periodLabel: 'نوفمبر 2026 (المعتمد بالفواتير)',
+    totalRevenue: 687060.64,
+    inflowText: '+687.1K ر.س',
+    surplusText: '+108.2K ر.س',
+    cogs: 479714.86,
+    cogsPct: '69.82%',
+    grossProfit: 207345.79,
+    grossProfitPct: '30.18%',
+    adSpend: 9151.83,
+    adSpendShare: '4.4% من الربح',
+    adChannelsText: 'جوجل (4.34K) • ميتا (3.05K) • تيك توك (1.75K)',
+    merText: '75.1× MER',
+    opex: 90000.00,
+    opexShare: '43.4% من الربح',
+    netProfit: 108193.96,
+    netProfitPct: '15.75% صافي',
+    netProfitShareText: 'أرباح نقدية بالخزينة (52.2% من مجمل الربح بعد التسويق والتشغيل)',
+    verificationText: 'صافي الإيراد: 687,060.64 ر.س = تكلفة البضاعة (479.7K) + مجمل الربح (207.3K)',
+    simCogsPct: 69.82,
+    simSalariesPct: 8.73,
+    simUtilitiesPct: 2.91,
+    simBufferPct: 1.46,
+    simNetProfitPct: 15.75,
+    branches: [
+      { id: 'branch_main', name: 'الفرع الرئيسي', value: 308381.69, pct: '44.9%', color: '#3B82F6', barWidth: '44.9%' },
+      { id: 'branch_rawaf', name: 'فرع الرواف', value: 200249.19, pct: '29.1%', color: '#06B6D4', barWidth: '29.1%' },
+      { id: 'branch_kia', name: 'فرع كيا', value: 178438.31, pct: '26.0%', color: '#6366F1', barWidth: '26.0%' },
+    ],
+    nodes: [
+      { id: 'branch_main', name: 'الفرع الرئيسي', value: 308381.69, pct: '44.9%', color: '#3B82F6', type: 'inflow', desc: 'صافي مبيعات الفرع الرئيسي نوفمبر 2026 (شامل الضريبة: 354.6K — حقق التارجت 101.3%)' },
+      { id: 'branch_rawaf', name: 'فرع الرواف', value: 200249.19, pct: '29.1%', color: '#06B6D4', type: 'inflow', desc: 'صافي مبيعات فرع الرواف نوفمبر 2026 (شامل الضريبة: 230.3K)' },
+      { id: 'branch_kia', name: 'فرع كيا', value: 178438.31, pct: '26.0%', color: '#6366F1', type: 'inflow', desc: 'صافي مبيعات فرع كيا نوفمبر 2026 (شامل الضريبة: 205.2K — حقق التارجت 102.6%)' },
+      { id: 'hub_central', name: 'إجمالي صافي المبيعات', value: 687060.64, pct: '100%', color: '#0F172A', type: 'hub', desc: 'إجمالي صافي المبيعات بعد خصم المردودات (مطابق لتقرير هامش الربح الرسمي)' },
+      { id: 'cogs', name: 'تكلفة البضاعة (COGS)', value: 479714.86, pct: '69.82%', color: '#94A3B8', type: 'cost', desc: 'تكلفة البضاعة المباعة (69.82%)' },
+      { id: 'gross_profit', name: 'مجمل أرباح الأعمال', value: 207345.79, pct: '30.18%', color: '#10B981', type: 'profit', desc: 'مجمل الربح الرسمي المعتمد (30.18%)' },
+      { id: 'ads', name: 'الإنفاق الإعلاني والتسويق', value: 9151.83, pct: '1.33%', color: '#F59E0B', type: 'ads', desc: 'جوجل (4,343) + ميتا (3,054) + تيك توك (1,755)' },
+      { id: 'opex', name: 'المصاريف التشغيلية للفروع', value: 90000.00, pct: '13.10%', color: '#64748B', type: 'opex', desc: 'رواتب (60K) + إيجار وشحن ومرافق (20K) + احتياطي (10K)' },
+      { id: 'net_profit', name: 'صافي الفائض والربح النقدي', value: 108193.96, pct: '15.75%', color: '#059669', type: 'surplus', desc: 'صافي الأرباح الفعلية بعد المصاريف والتسويق' },
+      { id: 'ads_google', name: 'إعلانات Google Ads', value: 4342.97, pct: '47.5%', color: '#3B82F6', type: 'sub_ads', desc: '1,593 إحالة ناجحة و8,564 نقرة' },
+      { id: 'ads_meta', name: 'إعلانات Meta Ads', value: 3054.29, pct: '33.4%', color: '#0668E1', type: 'sub_ads', desc: '1,336 محادثة واتساب و189,770 وصول' },
+      { id: 'ads_tiktok', name: 'إعلانات TikTok Ads', value: 1754.57, pct: '19.2%', color: '#FE2C55', type: 'sub_ads', desc: '10,597 نقرة و827,543 ظهور' },
+      { id: 'opex_salaries', name: 'رواتب وكوادر الفروع (60K)', value: 60000.00, pct: '8.73%', color: '#64748B', type: 'sub_opex', desc: 'رواتب الموظفين لكامل الفروع' },
+      { id: 'opex_utilities', name: 'إيجار وشحن ومرافق (20K)', value: 20000.00, pct: '2.91%', color: '#475569', type: 'sub_opex', desc: 'إيجار المعارض والكهرباء والشحن' },
+      { id: 'opex_buffer', name: 'طوارئ ونثريات (10K)', value: 10000.00, pct: '1.46%', color: '#94A3B8', type: 'sub_opex', desc: 'مخصص الطوارئ والنثريات' },
+    ],
+    links: [
+      { source: 'الفرع الرئيسي', target: 'إجمالي صافي المبيعات', value: 308381.69 },
+      { source: 'فرع الرواف', target: 'إجمالي صافي المبيعات', value: 200249.19 },
+      { source: 'فرع كيا', target: 'إجمالي صافي المبيعات', value: 178438.31 },
+      { source: 'إجمالي صافي المبيعات', target: 'تكلفة البضاعة (COGS)', value: 479714.86 },
+      { source: 'إجمالي صافي المبيعات', target: 'مجمل أرباح الأعمال', value: 207345.79 },
+      { source: 'مجمل أرباح الأعمال', target: 'الإنفاق الإعلاني والتسويق', value: 9151.83 },
+      { source: 'مجمل أرباح الأعمال', target: 'المصاريف التشغيلية للفروع', value: 90000.00 },
+      { source: 'مجمل أرباح الأعمال', target: 'صافي الفائض والربح النقدي', value: 108193.96 },
+      { source: 'الإنفاق الإعلاني والتسويق', target: 'إعلانات Google Ads', value: 4342.97 },
+      { source: 'الإنفاق الإعلاني والتسويق', target: 'إعلانات Meta Ads', value: 3054.29 },
+      { source: 'الإنفاق الإعلاني والتسويق', target: 'إعلانات TikTok Ads', value: 1754.57 },
+      { source: 'المصاريف التشغيلية للفروع', target: 'رواتب وكوادر الفروع (60K)', value: 60000.00 },
+      { source: 'المصاريف التشغيلية للفروع', target: 'إيجار وشحن ومرافق (20K)', value: 20000.00 },
+      { source: 'المصاريف التشغيلية للفروع', target: 'طوارئ ونثريات (10K)', value: 10000.00 },
+    ],
+  },
   'p-2026-10': {
     periodLabel: 'أكتوبر 2026 (المعتمد بالفواتير)',
     totalRevenue: 671855.55,
@@ -96,7 +159,7 @@ const SANKEY_CONFIGS = {
     ],
   },
 
-'p-2026-08': {
+  'p-2026-08': {
     periodLabel: 'أغسطس 2026',
     totalRevenue: 989522.16,
     inflowText: '+989.5K ر.س',
@@ -330,20 +393,18 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
     <div className="space-y-5 font-sans text-right" dir="rtl">
       {/* 1. Header Toolbar with Studio Modes & Luxury Controls */}
       <div
-        className={`p-4 sm:p-5 rounded-3xl border transition-all duration-300 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-sm ${
-          isDark
+        className={`p-4 sm:p-5 rounded-3xl border transition-all duration-300 flex flex-col xl:flex-row xl:items-center justify-between gap-4 shadow-sm ${isDark
             ? 'bg-gradient-to-r from-[#070D1B] via-[#0A1628] to-[#0E1E38] border-white/10 text-white'
             : 'bg-white border-slate-200 text-slate-900'
-        }`}
+          }`}
       >
         {/* Left: Engine Identity & Telemetry Status */}
         <div className="flex items-center gap-3">
           <div
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center relative overflow-hidden shrink-0 ${
-              isDark
+            className={`w-12 h-12 rounded-2xl flex items-center justify-center relative overflow-hidden shrink-0 ${isDark
                 ? 'bg-gradient-to-br from-blue-600 to-indigo-900 shadow-[0_0_20px_rgba(37,99,235,0.4)]'
                 : 'bg-blue-50 text-blue-600 border border-blue-200'
-            }`}
+              }`}
           >
             <Cpu className="w-6 h-6 text-white animate-pulse" />
           </div>
@@ -370,11 +431,10 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
           <button
             type="button"
             onClick={() => setColorTheme(isDark ? 'light' : 'dark')}
-            className={`p-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
-              isDark
+            className={`p-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 ${isDark
                 ? 'bg-white/5 border-white/10 text-amber-300 hover:bg-white/10'
                 : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
-            }`}
+              }`}
             title="تبديل النمط البصري"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4 text-slate-800" />}
@@ -383,20 +443,18 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
 
           {/* View Mode Buttons */}
           <div
-            className={`flex items-center p-1 rounded-2xl border shadow-2xs ${
-              isDark ? 'bg-black/40 border-white/10' : 'bg-slate-100 border-slate-200'
-            }`}
+            className={`flex items-center p-1 rounded-2xl border shadow-2xs ${isDark ? 'bg-black/40 border-white/10' : 'bg-slate-100 border-slate-200'
+              }`}
           >
             <button
               type="button"
               onClick={() => setViewMode('kinetic')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                viewMode === 'kinetic'
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === 'kinetic'
                   ? 'bg-blue-600 text-white shadow-md'
                   : isDark
-                  ? 'text-slate-400 hover:text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               <Zap className="w-3.5 h-3.5 text-amber-300" />
               <span>أنابيب السيولة الحية (Kinetic)</span>
@@ -405,13 +463,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
             <button
               type="button"
               onClick={() => setViewMode('sankey')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                viewMode === 'sankey'
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === 'sankey'
                   ? 'bg-blue-600 text-white shadow-md'
                   : isDark
-                  ? 'text-slate-400 hover:text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               <BarChart3 className="w-3.5 h-3.5" />
               <span>المخطط الشريطي (Sankey)</span>
@@ -420,13 +477,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
             <button
               type="button"
               onClick={() => setViewMode('simulator')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                viewMode === 'simulator'
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${viewMode === 'simulator'
                   ? 'bg-blue-600 text-white shadow-md'
                   : isDark
-                  ? 'text-slate-400 hover:text-white'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
+                    ? 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
             >
               <Coins className="w-3.5 h-3.5 text-amber-400" />
               <span>محاكي الـ 100 ريال</span>
@@ -438,11 +494,10 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
       {/* 2. PRIMARY VIEW: The Kinetic Connected Pipeline Studio */}
       {viewMode === 'kinetic' && (
         <div
-          className={`rounded-3xl border transition-all duration-300 relative overflow-hidden shadow-2xl ${
-            isDark
+          className={`rounded-3xl border transition-all duration-300 relative overflow-hidden shadow-2xl ${isDark
               ? 'bg-gradient-to-br from-[#050C18] via-[#0A1628] to-[#0D1E36] border-white/10 text-white'
               : 'bg-gradient-to-br from-slate-50 via-white to-blue-50/30 border-slate-200 text-slate-900'
-          }`}
+            }`}
         >
           {/* Subtle Ambient Glows in Dark Mode */}
           {isDark && (
@@ -455,9 +510,8 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
 
           {/* Canvas Top Status Bar */}
           <div
-            className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 text-xs ${
-              isDark ? 'border-white/10 bg-white/[0.02]' : 'border-slate-100 bg-slate-50/50'
-            }`}
+            className={`px-6 py-4 border-b flex flex-wrap items-center justify-between gap-3 text-xs ${isDark ? 'border-white/10 bg-white/[0.02]' : 'border-slate-100 bg-slate-50/50'
+              }`}
           >
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-400 animate-pulse" />
@@ -502,13 +556,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                     onMouseEnter={() => setHoveredNode(b.id)}
                     onMouseLeave={() => setHoveredNode(null)}
                     onClick={() => setSelectedNode(selectedNode === b.id ? null : b.id)}
-                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative group ${
-                      activeFocus === b.id
+                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative group ${activeFocus === b.id
                         ? 'border-blue-400 bg-blue-500/20 shadow-[0_0_20px_rgba(59,130,246,0.3)] scale-[1.02]'
                         : isDark
-                        ? 'border-white/10 bg-white/[0.04] hover:border-blue-400/50 hover:bg-white/[0.08]'
-                        : 'border-blue-200 bg-white hover:border-blue-400 hover:shadow-md'
-                    }`}
+                          ? 'border-white/10 bg-white/[0.04] hover:border-blue-400/50 hover:bg-white/[0.08]'
+                          : 'border-blue-200 bg-white hover:border-blue-400 hover:shadow-md'
+                      }`}
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-black flex items-center gap-1.5">
@@ -586,13 +639,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('hub_central')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'hub_central' ? null : 'hub_central')}
-                  className={`p-6 rounded-3xl border-2 transition-all relative text-center overflow-hidden cursor-pointer group ${
-                    activeFocus === 'hub_central'
+                  className={`p-6 rounded-3xl border-2 transition-all relative text-center overflow-hidden cursor-pointer group ${activeFocus === 'hub_central'
                       ? 'border-cyan-400 bg-gradient-to-b from-[#0B1528] via-[#0D1D38] to-[#081224] shadow-[0_0_35px_rgba(6,182,212,0.4)] scale-[1.02]'
                       : isDark
-                      ? 'border-cyan-500/30 bg-gradient-to-b from-[#091326] via-[#0B1A34] to-[#070F1E] shadow-xl hover:border-cyan-400/60'
-                      : 'border-slate-800 bg-slate-900 text-white shadow-xl hover:border-cyan-500'
-                  }`}
+                        ? 'border-cyan-500/30 bg-gradient-to-b from-[#091326] via-[#0B1A34] to-[#070F1E] shadow-xl hover:border-cyan-400/60'
+                        : 'border-slate-800 bg-slate-900 text-white shadow-xl hover:border-cyan-500'
+                    }`}
                 >
                   {/* Animated Rotating Radar Rings around the Vault */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-20">
@@ -683,13 +735,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('cogs')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'cogs' ? null : 'cogs')}
-                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
-                    activeFocus === 'cogs'
+                  className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${activeFocus === 'cogs'
                       ? 'border-slate-400 bg-slate-500/20 shadow-[0_0_20px_rgba(148,163,184,0.3)] scale-[1.02]'
                       : isDark
-                      ? 'border-white/10 bg-white/[0.04] hover:border-slate-400/50 hover:bg-white/[0.08]'
-                      : 'border-slate-200 bg-white hover:border-slate-400 hover:shadow-md'
-                  }`}
+                        ? 'border-white/10 bg-white/[0.04] hover:border-slate-400/50 hover:bg-white/[0.08]'
+                        : 'border-slate-200 bg-white hover:border-slate-400 hover:shadow-md'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black text-slate-300">تكلفة البضاعة (COGS)</span>
@@ -713,13 +764,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('gross_profit')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'gross_profit' ? null : 'gross_profit')}
-                  className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative ${
-                    activeFocus === 'gross_profit'
+                  className={`p-4 rounded-2xl border-2 transition-all cursor-pointer relative ${activeFocus === 'gross_profit'
                       ? 'border-emerald-400 bg-emerald-500/20 shadow-[0_0_25px_rgba(16,185,129,0.4)] scale-[1.02]'
                       : isDark
-                      ? 'border-emerald-500/30 bg-emerald-950/20 hover:border-emerald-400 hover:bg-emerald-950/30'
-                      : 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-500 hover:shadow-md'
-                  }`}
+                        ? 'border-emerald-500/30 bg-emerald-950/20 hover:border-emerald-400 hover:bg-emerald-950/30'
+                        : 'border-emerald-300 bg-emerald-50/60 hover:border-emerald-500 hover:shadow-md'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black text-emerald-400">مجمل أرباح الأعمال</span>
@@ -797,13 +847,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('ads')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'ads' ? null : 'ads')}
-                  className={`p-3 rounded-2xl border transition-all cursor-pointer relative ${
-                    activeFocus === 'ads'
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer relative ${activeFocus === 'ads'
                       ? 'border-amber-400 bg-amber-500/20 shadow-[0_0_20px_rgba(245,158,11,0.3)] scale-[1.02]'
                       : isDark
-                      ? 'border-white/10 bg-white/[0.04] hover:border-amber-400/50 hover:bg-white/[0.08]'
-                      : 'border-amber-200 bg-white hover:border-amber-400 hover:shadow-md'
-                  }`}
+                        ? 'border-white/10 bg-white/[0.04] hover:border-amber-400/50 hover:bg-white/[0.08]'
+                        : 'border-amber-200 bg-white hover:border-amber-400 hover:shadow-md'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black flex items-center gap-1 text-amber-400">
@@ -828,13 +877,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('opex')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'opex' ? null : 'opex')}
-                  className={`p-3 rounded-2xl border transition-all cursor-pointer relative ${
-                    activeFocus === 'opex'
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer relative ${activeFocus === 'opex'
                       ? 'border-slate-300 bg-slate-500/20 shadow-[0_0_20px_rgba(148,163,184,0.3)] scale-[1.02]'
                       : isDark
-                      ? 'border-white/10 bg-white/[0.04] hover:border-slate-300/50 hover:bg-white/[0.08]'
-                      : 'border-slate-200 bg-white hover:border-slate-400 hover:shadow-md'
-                  }`}
+                        ? 'border-white/10 bg-white/[0.04] hover:border-slate-300/50 hover:bg-white/[0.08]'
+                        : 'border-slate-200 bg-white hover:border-slate-400 hover:shadow-md'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black text-slate-300">التشغيل والرواتب (OPEX)</span>
@@ -866,13 +914,12 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
                   onMouseEnter={() => setHoveredNode('net_profit')}
                   onMouseLeave={() => setHoveredNode(null)}
                   onClick={() => setSelectedNode(selectedNode === 'net_profit' ? null : 'net_profit')}
-                  className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden ${
-                    activeFocus === 'net_profit'
+                  className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden ${activeFocus === 'net_profit'
                       ? 'border-emerald-400 bg-gradient-to-r from-emerald-500/30 to-teal-500/20 shadow-[0_0_30px_rgba(16,185,129,0.5)] scale-[1.03]'
                       : isDark
-                      ? 'border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 to-teal-950/30 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)]'
-                      : 'border-emerald-400 bg-emerald-50 hover:border-emerald-500 hover:shadow-lg'
-                  }`}
+                        ? 'border-emerald-500/40 bg-gradient-to-r from-emerald-950/40 to-teal-950/30 hover:border-emerald-400 hover:shadow-[0_0_20px_rgba(16,185,129,0.3)]'
+                        : 'border-emerald-400 bg-emerald-50 hover:border-emerald-500 hover:shadow-lg'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-black flex items-center gap-1.5 text-emerald-400">
@@ -936,11 +983,10 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
           {/* 3. Interactive Telemetry HUD Inspector Drawer (Appears when any node is hovered or clicked) */}
           {activeNodeData && (
             <div
-              className={`mx-4 sm:mx-8 mb-6 p-4 rounded-2xl border transition-all animate-in fade-in slide-in-from-bottom-2 ${
-                isDark
+              className={`mx-4 sm:mx-8 mb-6 p-4 rounded-2xl border transition-all animate-in fade-in slide-in-from-bottom-2 ${isDark
                   ? 'bg-black/60 border-cyan-500/30 text-white shadow-xl'
                   : 'bg-blue-50/80 border-blue-200 text-slate-900 shadow-md'
-              }`}
+                }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -981,9 +1027,8 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
 
           {/* Canvas Bottom Ledger Verification Ribbon */}
           <div
-            className={`px-6 py-3 border-t flex flex-wrap items-center justify-between gap-3 text-[11px] ${
-              isDark ? 'border-white/10 bg-black/40 text-slate-400' : 'border-slate-100 bg-slate-50 text-slate-600'
-            }`}
+            className={`px-6 py-3 border-t flex flex-wrap items-center justify-between gap-3 text-[11px] ${isDark ? 'border-white/10 bg-black/40 text-slate-400' : 'border-slate-100 bg-slate-50 text-slate-600'
+              }`}
           >
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -1001,9 +1046,8 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
       {/* 3. VIEW MODE 2: High-Precision Balanced ECharts Sankey */}
       {viewMode === 'sankey' && (
         <div
-          className={`rounded-3xl border p-4 sm:p-6 shadow-xs space-y-3 transition-all ${
-            isDark ? 'bg-[#0A1628] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}
+          className={`rounded-3xl border p-4 sm:p-6 shadow-xs space-y-3 transition-all ${isDark ? 'bg-[#0A1628] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}
         >
           <div className="flex items-center justify-between text-xs px-2 pb-2 border-b border-white/10">
             <span className="flex items-center gap-1.5 font-bold">
@@ -1028,9 +1072,8 @@ export default function SankeyFlowChart({ height = 520, periodId: propPeriodId }
       {/* 4. VIEW MODE 3: Every 100 SAR Journey Simulator (محاكي الـ 100 ريال) */}
       {viewMode === 'simulator' && (
         <div
-          className={`rounded-3xl border p-6 sm:p-8 space-y-6 shadow-xs transition-all ${
-            isDark ? 'bg-[#0A1628] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
-          }`}
+          className={`rounded-3xl border p-6 sm:p-8 space-y-6 shadow-xs transition-all ${isDark ? 'bg-[#0A1628] border-white/10 text-white' : 'bg-white border-slate-200 text-slate-900'
+            }`}
         >
           <div>
             <h4 className="text-base sm:text-lg font-black flex items-center gap-2">

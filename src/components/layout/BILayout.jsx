@@ -3,15 +3,22 @@ import { Outlet, useLocation } from 'react-router-dom';
 import BISidebar from './BISidebar';
 import BITopBar from './BITopBar';
 import { useBIAuth } from '@/auth/BIAuthContext';
+import { BIThemeProvider, useBITheme } from '../../context/BIThemeContext';
 
-export default function BILayout() {
+function BILayoutInner() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const { user } = useBIAuth();
+  const { theme, themeId } = useBITheme();
   const location = useLocation();
   const isOwnerVaultPage = location.pathname === '/owner';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans overflow-x-hidden w-full relative" dir="rtl">
+    <div
+      data-bi-theme={isOwnerVaultPage ? 'day' : themeId}
+      className={`min-h-screen font-sans overflow-x-hidden w-full relative transition-[background-color,color] duration-300 ${isOwnerVaultPage ? 'bg-[#F4F6F9] text-[#0F172A]' : theme.canvasClass}`}
+      style={isOwnerVaultPage ? { backgroundColor: '#F4F6F9' } : theme.canvasStyle}
+      dir="rtl"
+    >
       {/* Sidebar is hidden on print and on the Owner Executive Vault page */}
       <div className="no-print print:hidden">
         <BISidebar
@@ -22,7 +29,7 @@ export default function BILayout() {
 
       {/* Main Content Area */}
       <div
-        className="transition-all duration-300 w-full min-w-0"
+        className="transition-[margin-right,width] duration-200 w-full min-w-0 tabular-nums"
         style={isOwnerVaultPage ? { marginRight: 0, width: '100%' } : undefined}
       >
         {!isOwnerVaultPage && (
@@ -75,5 +82,13 @@ export default function BILayout() {
         />
       )}
     </div>
+  );
+}
+
+export default function BILayout() {
+  return (
+    <BIThemeProvider>
+      <BILayoutInner />
+    </BIThemeProvider>
   );
 }

@@ -1,146 +1,149 @@
-import React from 'react';
-import ReactECharts from 'echarts-for-react';
-import { useCurrentPeriod } from '../../context/BIPeriodContext';
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { useCurrentPeriod } from "../../context/BIPeriodContext";
+import { useBITheme } from "../../context/BIThemeContext";
+import { MOCK_FINANCIALS } from "../../data/mockData";
+import VizzuCanvas from "./VizzuCanvas";
 
 export default function WaterfallChart({ height = 330, periodId: propPeriodId }) {
   const { periodId: ctxPeriodId } = useCurrentPeriod();
-  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-09';
-  const isSep = currentPeriodId === 'p-2026-09';
+  const { theme } = useBITheme();
+  const currentPeriodId = propPeriodId || ctxPeriodId || "p-2026-11";
+  const fin = MOCK_FINANCIALS[currentPeriodId] || MOCK_FINANCIALS["p-2026-11"];
+  const [viewMode, setViewMode] = useState("amounts"); // 'amounts' | 'share'
 
-  const categories = isSep ? [
-    'صافي المبيعات (Net)',
-    'تكلفة البضاعة (69.50%)',
-    'مجمل الربح (30.50%)',
-    'المصاريف التشغيلية (OPEX)',
-    'صافي الربح الفعلي (20.39%)'
-  ] : [
-    'صافي المبيعات (Net)',
-    'تكلفة البضاعة (71.97%)',
-    'مجمل الربح (28.03%)',
-    'المصاريف التشغيلية (OPEX)',
-    'صافي الربح الفعلي (18.93%)'
-  ];
+  const netRev = Math.round(fin.totalRevenue || 0);
+  const cogs = Math.round(fin.cogs || 0);
+  const gross = Math.round(fin.grossProfit || 0);
+  const opex = Math.round(fin.totalOpex || 0);
+  const netProfit = Math.round(fin.netProfit || 0);
 
-  // Waterfall calculation based on audited Dora Cars data:
-  // September 2026 (Margin 30.50% from official profit margin report):
-  // Net Revenue: 889,726.72 SAR | COGS: 618,338.14 SAR | Gross: 271,388.58 SAR | OPEX: 90,000 SAR | Net: 181,388.58 SAR
-  // August 2026 (Margin 28.03%):
-  // Net Revenue: 989,522.16 SAR | COGS: 712,159.10 SAR | Gross: 277,363.06 SAR | OPEX: 90,000 SAR | Net: 187,363.06 SAR
-  const baseData = isSep ? [0, 271389, 0, 181389, 0] : [0, 277363, 0, 187363, 0];
-  const positiveData = isSep ? [889727, '-', 271389, '-', 181389] : [989522, '-', 277363, '-', 187363];
-  const negativeData = isSep ? ['-', 618338, '-', 90000, '-'] : ['-', 712159, '-', 90000, '-'];
+  const cogsPct = netRev > 0 ? Number(((cogs / netRev) * 100).toFixed(2)) : 0;
+  const grossPct = Number(fin.grossMarginPct || 0);
+  const opexPct = netRev > 0 ? Number(((opex / netRev) * 100).toFixed(2)) : 0;
+  const netPct = Number(fin.netProfitMarginPct || 0);
 
-  const option = {
-    backgroundColor: 'transparent',
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: { type: 'shadow' },
-      backgroundColor: '#0F172A',
-      borderColor: '#334155',
-      textStyle: { color: '#F8FAFC', fontFamily: 'Cairo', fontSize: 12 },
-      formatter: (params) => {
-        const item = params[1] && params[1].value !== '-' ? params[1] : params[2];
-        const isCost = params[2] && params[2].value !== '-';
-        return `<div dir="rtl" style="text-align:right">
-          <strong style="color:#94A3B8">${params[0].name}</strong><br/>
-          <span style="font-weight:bold; color:${isCost ? '#EF4444' : '#10B981'}; font-size:13px">
-            ${isCost ? '-' : '+'}${Number(item?.value || 0).toLocaleString('ar-SA')} ر.س
-          </span>
-        </div>`;
+  const vizzuSpec = useMemo(() => {
+    const records =
+      viewMode === "amounts"
+        ? [
+            ["صافي المبيعات", "مبلغ (ر.س)", netRev],
+            ["تكلفة البضاعة", "مبلغ (ر.س)", cogs],
+            ["مجمل الربح", "مبلغ (ر.س)", gross],
+            ["المصاريف التشغيلية", "مبلغ (ر.س)", opex],
+            ["صافي الربح", "مبلغ (ر.س)", netProfit],
+          ]
+        : [
+            ["تكلفة البضاعة", "نسبة %", cogsPct],
+            ["المصاريف التشغيلية", "نسبة %", opexPct],
+            ["صافي الربح", "نسبة %", netPct],
+          ];
+
+    return {
+      data: {
+        series: [
+          { name: "البند", type: "dimension" },
+          { name: "المقياس", type: "dimension" },
+          { name: "القيمة", type: "measure" },
+        ],
+        records,
       },
-    },
-    grid: {
-      left: '3%',
-      right: '3%',
-      bottom: '12%',
-      top: '12%',
-      containLabel: true,
-    },
-    xAxis: {
-      type: 'category',
-      data: categories,
-      axisLine: { lineStyle: { color: '#CBD5E1' } },
-      axisLabel: {
-        color: '#475569',
-        fontFamily: 'Cairo',
-        fontSize: 11,
-        fontWeight: 600,
-        interval: 0,
+      config: {
+        title:
+          viewMode === "amounts"
+            ? "تحليل شلال الإيرادات والأرباح (ر.س)"
+            : `توزيع هيكل الصافي (تكلفة ${cogsPct}% · تشغيل ${opexPct}% · ربح ${netPct}%)`,
+        channels:
+          viewMode === "amounts"
+            ? {
+                x: { set: ["البند"] },
+                y: { set: ["القيمة"] },
+                color: { set: ["البند"] },
+                label: { set: ["القيمة"] },
+              }
+            : {
+                x: { set: ["القيمة"], align: "stretch" },
+                y: { set: ["المقياس"] },
+                color: { set: ["البند"] },
+                label: { set: ["القيمة"] },
+              },
+        geometry: "rectangle",
+        legend: "color",
       },
-    },
-    yAxis: {
-      type: 'value',
-      axisLine: { show: false },
-      splitLine: { lineStyle: { color: '#E2E8F0', type: 'dashed' } },
-      axisLabel: {
-        color: '#64748B',
-        fontFamily: 'Cairo',
-        formatter: (val) => `${(val / 1000).toFixed(0)}K`,
-      },
-    },
-    series: [
-      {
-        name: 'Placeholder',
-        type: 'bar',
-        stack: 'Total',
-        itemStyle: { borderColor: 'transparent', color: 'transparent' },
-        emphasis: { itemStyle: { borderColor: 'transparent', color: 'transparent' } },
-        data: baseData,
-      },
-      {
-        name: 'إيراد / أرباح',
-        type: 'bar',
-        stack: 'Total',
-        label: {
-          show: true,
-          position: 'top',
-          color: '#0F172A',
-          fontFamily: 'Cairo',
-          fontSize: 11,
-          fontWeight: 'bold',
-          formatter: (p) => p.value !== '-' ? `${(p.value / 1000).toFixed(1)}K` : '',
-        },
-        itemStyle: {
-          color: (params) => {
-            if (params.dataIndex === 0) return '#0F2744'; // Deep Navy Blue for Net Revenue
-            if (params.dataIndex === 2) return '#0284C7'; // Ocean Blue for Gross Profit
-            return '#10B981'; // Emerald Green for Net Profit
+      style: {
+        backgroundColor: theme.isDark ? "#0A0D14" : "#FFFFFF",
+        fontFamily: "Cairo, sans-serif",
+        plot: {
+          marker: {
+            colorPalette:
+              viewMode === "amounts"
+                ? theme.isDark
+                  ? "#3B82F6 #EF4444 #38BDF8 #F59E0B #10B981"
+                  : "#0F172A #DC2626 #0284C7 #D97706 #10B981"
+                : "#EF4444 #F59E0B #10B981",
+            rectangleSpacing: 0.22,
+            label: {
+              fontSize: 11,
+              fontWeight: "bold",
+              color: theme.isDark ? "#EDEDED" : "#0F172A",
+            },
           },
-          borderRadius: [6, 6, 0, 0],
-        },
-        data: positiveData,
-      },
-      {
-        name: 'خصومات وتكاليف',
-        type: 'bar',
-        stack: 'Total',
-        label: {
-          show: true,
-          position: 'bottom',
-          color: '#DC2626',
-          fontFamily: 'Cairo',
-          fontSize: 11,
-          fontWeight: 'bold',
-          formatter: (p) => p.value !== '-' ? `-${(p.value / 1000).toFixed(1)}K` : '',
-        },
-        itemStyle: {
-          color: (params) => {
-            if (params.dataIndex === 1) return '#EF4444'; // Red for COGS
-            return '#F97316'; // Orange for OPEX
+          xAxis: { label: { color: theme.isDark ? "#CBD5E1" : "#0F172A", fontSize: 11, fontWeight: "bold" } },
+          yAxis: {
+            label: { color: theme.isDark ? "#94A3B8" : "#475569", fontSize: 10 },
+            interlacing: { color: theme.isDark ? "#0F1522" : "#F8FAFC" },
+            guides: { color: theme.isDark ? "#1E293B" : "#E2E8F0" },
           },
-          borderRadius: [0, 0, 6, 6],
         },
-        data: negativeData,
+        legend: {
+          maxWidth: "32%",
+          label: { color: theme.isDark ? "#E2E8F0" : "#334155", fontSize: 11 },
+        },
+        title: { color: theme.isDark ? "#FFFFFF" : "#0F172A", fontSize: 13, fontWeight: "bold" },
       },
-    ],
-  };
+    };
+  }, [viewMode, netRev, cogs, gross, opex, netProfit, cogsPct, opexPct, netPct, theme.isDark]);
 
   return (
-    <div className="w-full overflow-hidden" dir="ltr">
-      <ReactECharts
-        option={option}
-        style={{ height, width: '100%' }}
-        opts={{ renderer: 'canvas' }}
+    <div className="space-y-3" dir="rtl">
+      <div className={`flex flex-wrap items-center justify-between gap-2 border-b pb-2.5 ${theme.dividerClass}`}>
+        <div className={`flex items-center gap-3 text-xs font-bold tabular-nums ${theme.mutedText}`}>
+          <span>صافي: {netRev.toLocaleString("en-US")} ر.س</span>
+          <span className={theme.faintText}>|</span>
+          <span className="text-emerald-500">مجمل الربح: {grossPct.toFixed(2)}%</span>
+          <span className={theme.faintText}>|</span>
+          <span className="text-sky-500">صافي الربح: {netPct.toFixed(2)}%</span>
+        </div>
+
+        <div className={`inline-flex border p-0.5 ${theme.subSurfaceClass}`}>
+          <button
+            type="button"
+            onClick={() => setViewMode("amounts")}
+            className={`px-2.5 py-1 text-xs font-bold transition-colors ${
+              viewMode === "amounts" ? theme.activeTabBg : theme.inactiveTabText
+            }`}
+          >
+            القيم (ر.س)
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("share")}
+            className={`px-2.5 py-1 text-xs font-bold transition-colors ${
+              viewMode === "share" ? theme.activeTabBg : theme.inactiveTabText
+            }`}
+          >
+            نسب الصافي (%)
+          </button>
+        </div>
+      </div>
+
+      <VizzuCanvas
+        data={vizzuSpec.data}
+        config={vizzuSpec.config}
+        style={vizzuSpec.style}
+        height={height}
+        duration={0.45}
       />
     </div>
   );

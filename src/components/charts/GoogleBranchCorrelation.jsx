@@ -22,8 +22,76 @@ export default function GoogleBranchCorrelation({ data, periodId: propPeriodId }
   const activePeriod = propPeriodId || globalPeriodId;
   const [activeEvidence, setActiveEvidence] = useState(null);
 
+  const isNov = activePeriod === 'p-2026-11';
   const isOct = activePeriod === 'p-2026-10';
   const isSep = activePeriod === 'p-2026-09';
+
+  const correlationDataNov = {
+    periodLabel: 'نوفمبر 2026',
+    monthNum: 11,
+    googleSpend: 4342.97,
+    googleImpressions: 109533,
+    googleInteractions: 8564,
+    googleClicks: 8564,
+    googleConversions: 1593,
+    googleCpa: 2.73,
+    googleCtr: 7.82,
+    googleSearchCtr: 7.82,
+    googleAvgCpc: 0.51,
+    mobileShare: 97.2,
+    crossNetworkShare: 56.9,
+    searchShare: 43.1,
+    campaignsText: 'حملة DEC Search (1,869.98 ر.س) • خرائط الرئيسي (1,058.09 ر.س) • خرائط كيا (826.68 ر.س) • خرائط هيونداي الرواف (588.21 ر.س).',
+    insightText: 'حقق حساب Google Ads لشهر نوفمبر 2026 إنفاقاً قدره 4,342.97 ر.س أثمر عن 109,533 ظهور و8,564 نقرة و1,593 تحويلة/اتصال مباشر للفروع، مما ساند تحقيق مبيعات فروع شاملة الضريبة بقيمة 790,119.74 ر.س (98.76% من التارجت) وتجاوز فرعي الرئيسي وكيا التارجت المعتمد.',
+    physicalBranchesGrossSales: 780680.47,
+    physicalBranchesReturns: 93619.83,
+    physicalBranchesNetSales: 687060.64,
+    physicalBranchesSalesWithVat: 790119.74,
+    physicalBranchesTarget: 800000,
+    weeklyCategories: [
+      'الأسبوع 1 (1 - 7 نوفمبر)',
+      'الأسبوع 2 (8 - 14 نوفمبر)',
+      'الأسبوع 3 (15 - 21 نوفمبر)',
+      'الأسبوع 4 (22 - 30 نوفمبر)'
+    ],
+    weeklySales: [176000, 179000, 168000, 164060.64],
+    weeklySpend: [1085, 1120, 1065, 1072.97],
+    branchBreakdown: [
+      {
+        nameAr: 'الفرع الرئيسي',
+        grossSales: 344765.15,
+        returns: 36383.46,
+        netSales: 308381.69,
+        salesWithVat: 354629.20,
+        target: 350000,
+        achievement: 101.32,
+        surplus: 4629.20,
+        color: '#2563EB'
+      },
+      {
+        nameAr: 'فرع الرواف',
+        grossSales: 232802.23,
+        returns: 32553.04,
+        netSales: 200249.19,
+        salesWithVat: 230286.50,
+        target: 250000,
+        achievement: 92.11,
+        surplus: -19713.50,
+        color: '#059669'
+      },
+      {
+        nameAr: 'فرع كيا',
+        grossSales: 203113.09,
+        returns: 24674.78,
+        netSales: 178438.31,
+        salesWithVat: 205204.04,
+        target: 200000,
+        achievement: 102.60,
+        surplus: 5204.04,
+        color: '#0F172A'
+      },
+    ],
+  };
 
   const correlationDataOct = {
     periodLabel: 'أكتوبر 2026',
@@ -216,7 +284,7 @@ export default function GoogleBranchCorrelation({ data, periodId: propPeriodId }
     ],
   };
 
-  const correlationData = data || (isOct ? correlationDataOct : isSep ? correlationDataSep : correlationDataAug);
+  const correlationData = data || (isNov ? correlationDataNov : isOct ? correlationDataOct : isSep ? correlationDataSep : correlationDataAug);
   const salesForTarget = correlationData.physicalBranchesSalesWithVat || (correlationData.physicalBranchesNetSales * 1.15);
   const totalAch = ((salesForTarget / correlationData.physicalBranchesTarget) * 100).toFixed(1);
   const diffSurplus = salesForTarget - correlationData.physicalBranchesTarget;

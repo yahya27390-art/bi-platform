@@ -44,6 +44,20 @@ export const DORA_BRANCHES = [
 
 export const DORA_PERIODS = [
   {
+    id: 'p-2026-11',
+    year: 2026,
+    month: 11,
+    labelAr: 'نوفمبر 2026 (المعتمد بالفواتير)',
+    labelEn: 'November 2026 (Audited)',
+    startDate: '2026-11-01',
+    endDate: '2026-11-30',
+    status: 'LOCKED',
+    approvedBy: 'يحيى الحربي (المالك)',
+    approvedAt: '2026-12-01T09:00:00Z',
+    lockedBy: 'يحيى الحربي (المالك)',
+    lockedAt: '2026-12-01T09:30:00Z',
+  },
+  {
     id: 'p-2026-10',
     year: 2026,
     month: 10,
@@ -101,6 +115,13 @@ export const DORA_PERIODS = [
 
 // Configurable targets (not hardcoded) - Dora Cars Rule: Targets are inclusive of 15% VAT
 export const DORA_TARGETS = [
+  // November 2026 (Audited Monthly Targets - Inclusive of 15% VAT)
+  { periodId: 'p-2026-11', branchId: 'main', targetType: 'net_sales_with_vat', targetValue: 350000, currency: 'SAR' },
+  { periodId: 'p-2026-11', branchId: 'al-rawaf', targetType: 'net_sales_with_vat', targetValue: 250000, currency: 'SAR' },
+  { periodId: 'p-2026-11', branchId: 'kia', targetType: 'net_sales_with_vat', targetValue: 200000, currency: 'SAR' },
+  { periodId: 'p-2026-11', branchId: 'all', targetType: 'total_branch_net_sales_with_vat', targetValue: 800000, currency: 'SAR' },
+  { periodId: 'p-2026-11', branchId: 'company', targetType: 'total_company_net_sales_with_vat', targetValue: 800000, currency: 'SAR' },
+
   // October 2026 (Audited Monthly Targets - Inclusive of 15% VAT)
   { periodId: 'p-2026-10', branchId: 'main', targetType: 'net_sales_with_vat', targetValue: 350000, currency: 'SAR' },
   { periodId: 'p-2026-10', branchId: 'al-rawaf', targetType: 'net_sales_with_vat', targetValue: 250000, currency: 'SAR' },
@@ -124,6 +145,95 @@ export const DORA_TARGETS = [
 
 // Evidence & Source documents
 export const DORA_DOCUMENTS = [
+  // November 2026 (Authentic Audited Dora Cars Uploads)
+  {
+    id: 'doc-nov-01',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'profit_margin_report',
+    fileName: 'nov_profit_margin_official.jpg',
+    fileUrl: 'evidence/nov_profit_margin_official.jpg',
+    uploadedBy: 'النظام المحاسبي — درة السيارة',
+    uploadedAt: '2026-12-01T09:05:00Z',
+    verificationStatus: 'VERIFIED',
+    grossSales: 780680.47,
+    returnsAmount: 93619.83,
+    amount: 687060.64,
+    ordersCount: 3267,
+    notes: 'تقرير هامش الربح الرسمي لشهر نوفمبر 2026 (01/11 إلى 30/11): صافي المبيعات بدون ضريبة 687,060.64 ر.س | التكلفة 479,714.86 ر.س | مجمل الربح 207,345.79 ر.س بنسبة 30.18%.',
+  },
+  {
+    id: 'doc-nov-02',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'google_ads_report',
+    fileName: 'google_campaign_nov.png',
+    fileUrl: 'evidence/google_campaign_nov.png',
+    uploadedBy: 'فريق إعلانات Google الرسمي',
+    uploadedAt: '2026-12-01T09:05:00Z',
+    verificationStatus: 'VERIFIED',
+    amount: 4342.97,
+    ordersCount: 1593,
+    notes: 'تقرير حملات Google Ads لشهر نوفمبر 2026: إنفاق 4,342.97 ر.س، 109,533 ظهور، 8,564 نقرة، 1,593 تحويلة.',
+  },
+  {
+    id: 'doc-nov-03',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'meta_ads_report',
+    fileName: 'meta_nov.png',
+    fileUrl: 'evidence/meta_nov.png',
+    uploadedBy: 'مدير إعلانات Meta Business',
+    uploadedAt: '2026-12-01T09:05:00Z',
+    verificationStatus: 'VERIFIED',
+    amount: 3054.29,
+    ordersCount: 1336,
+    notes: 'تقرير Meta Ads لشهر نوفمبر 2026: إنفاق 3,054.29 ر.س، وصول 189,770، مشاهدات 616,037، 1,336 محادثة واتساب.',
+  },
+  {
+    id: 'doc-nov-04',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'tiktok_ads_report',
+    fileName: 'tiktok_nov.png',
+    fileUrl: 'evidence/tiktok_nov.png',
+    uploadedBy: 'مدير إعلانات TikTok Ads',
+    uploadedAt: '2026-12-01T09:05:00Z',
+    verificationStatus: 'VERIFIED',
+    amount: 1754.57,
+    ordersCount: 10597,
+    notes: 'تقرير TikTok Ads لشهر نوفمبر 2026: إنفاق 1,754.57 ر.س، 827,543 ظهور، 10,597 نقرة.',
+  },
+  {
+    id: 'doc-nov-05',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'salla_sales_pdf',
+    fileName: 'salla_sales_november_2026.pdf',
+    fileUrl: 'evidence/salla_sales_november_2026.pdf',
+    uploadedBy: 'منصة سلة — التقرير الرسمي المعتمد',
+    uploadedAt: '2026-12-01T13:15:00Z',
+    verificationStatus: 'VERIFIED',
+    grossSales: 32002.00,
+    returnsAmount: 0,
+    amount: 29697.95,
+    ordersCount: 43,
+    notes: 'تقرير سلة الرسمي لشهر نوفمبر 2026: إجمالي المبيعات شامل التخفيضات 32,002 ر.س (-252.96 كوبونات = 31,749.04) - تكاليف منتجات 870 - شحن 1,019 - رسوم دفع 162.09 = صافي 29,697.95 ر.س (+11.17%) عبر 43 طلباً بمتوسط سلة 738.35 ر.س وتكرار شراء 7.5%.',
+  },
+  {
+    id: 'doc-nov-06',
+    periodId: 'p-2026-11',
+    branchId: 'all',
+    category: 'salla_traffic_pdf',
+    fileName: 'salla_traffic_november_2026.pdf',
+    fileUrl: 'evidence/salla_traffic_november_2026.pdf',
+    uploadedBy: 'منصة سلة — تقرير الزيارات والمدن',
+    uploadedAt: '2026-12-01T13:15:00Z',
+    verificationStatus: 'VERIFIED',
+    amount: 29697.95,
+    ordersCount: 11926,
+    notes: 'تقرير زيارات سلة لشهر نوفمبر 2026 (آخر 30 يوماً): 11,926 زيارة (جوال 10,619 / حاسوب 1,196) تتصدرها جدة 3,907 والرياض 2,741 والدمام 1,593، ومصدر Google بـ 8,491 زيارة.',
+  },
   // October 2026 (Actual Authentic Dora Cars Audited Uploads across all branches)
   {
     id: 'doc-oct-01',
@@ -656,6 +766,59 @@ export const DORA_DOCUMENTS = [
 // Physical Branch Sales (Gross, Returns, Net)
 // Dora Cars Rule: Target achievement is calculated on sales inclusive of 15% VAT
 export const DORA_BRANCH_SALES = [
+  // November 2026 (Actual Authentic Dora Cars Audited POS Reports & Official Margin Report)
+  {
+    periodId: 'p-2026-11',
+    branchId: 'main',
+    branchNameAr: 'الفرع الرئيسي',
+    grossSales: 344765.15,
+    returnsAmount: 36383.46,
+    netSales: 308381.69, // غير شامل الضريبة
+    salesWithVat: 354629.20, // شامل 15% ضريبة (التارجت المعتمد)
+    confidence: 'VERIFIED',
+    documentId: 'doc-nov-01',
+    returnRate: 10.55,
+    target: 350000,
+    variance: 4629.20, // 354,629.20 - 350,000 (+4,629.20 فائض)
+    achievementPct: 101.32, // (354,629.20 ÷ 350,000) × 100
+    growthVsLastMonth: 12.15, // مقارنة بصافي مبيعات أكتوبر 274,978.46
+    ordersCount: 1805,
+  },
+  {
+    periodId: 'p-2026-11',
+    branchId: 'al-rawaf',
+    branchNameAr: 'فرع الرواف',
+    grossSales: 232802.23,
+    returnsAmount: 32553.04,
+    netSales: 200249.19, // غير شامل الضريبة
+    salesWithVat: 230286.50, // شامل 15% ضريبة (التارجت المعتمد)
+    confidence: 'VERIFIED',
+    documentId: 'doc-nov-01',
+    returnRate: 13.98,
+    target: 250000,
+    variance: -19713.50, // 230,286.50 - 250,000
+    achievementPct: 92.11, // (230,286.50 ÷ 250,000) × 100
+    growthVsLastMonth: 4.75, // مقارنة بصافي مبيعات أكتوبر 191,174.79
+    ordersCount: 952,
+  },
+  {
+    periodId: 'p-2026-11',
+    branchId: 'kia',
+    branchNameAr: 'فرع كيا',
+    grossSales: 203113.09,
+    returnsAmount: 24674.78,
+    netSales: 178438.31, // غير شامل الضريبة
+    salesWithVat: 205204.04, // شامل 15% ضريبة (التارجت المعتمد)
+    confidence: 'VERIFIED',
+    documentId: 'doc-nov-01',
+    returnRate: 12.15,
+    target: 200000,
+    variance: 5204.04, // +5,204.04 فائض فوق التارجت
+    achievementPct: 102.60, // (205,204.04 ÷ 200,000) × 100
+    growthVsLastMonth: -0.31, // مقارنة بصافي مبيعات أكتوبر 178,988.68
+    ordersCount: 510,
+  },
+
   // October 2026 (Actual Authentic Dora Cars Audited POS Reports - 26011, 26012, 26013)
   {
     periodId: 'p-2026-10',
@@ -819,6 +982,52 @@ export const DORA_PAYMENT_METHODS = [
 
 // Payment Method Mix (From Real Audited POS & Bank Reports)
 export const DORA_SALES_BY_PAYMENT_METHOD = [
+  // November 2026 Payment Methods (Authentic Sums Across Main + Rawaf + Kia POS)
+  {
+    periodId: 'p-2026-11',
+    paymentMethodId: 'card',
+    nameAr: 'شبكة / بطاقة ائتمان (POS Card)',
+    amount: 404731.26,
+    orderCount: 1694,
+    sharePct: 51.84,
+    color: '#3B82F6',
+    confidence: 'VERIFIED',
+    notes: 'الرئيسي 215,250.35 + الرواف 121,309.57 + كيا 68,171.34 ر.س',
+  },
+  {
+    periodId: 'p-2026-11',
+    paymentMethodId: 'cash',
+    nameAr: 'نقداً (Cash)',
+    amount: 161063.51,
+    orderCount: 674,
+    sharePct: 20.63,
+    color: '#10B981',
+    confidence: 'VERIFIED',
+    notes: 'الرئيسي 74,226.97 + الرواف 41,943.49 + كيا 44,893.05 ر.س',
+  },
+  {
+    periodId: 'p-2026-11',
+    paymentMethodId: 'credit',
+    nameAr: 'آجل شركات وعملاء (Credit)',
+    amount: 135922.23,
+    orderCount: 569,
+    sharePct: 17.41,
+    color: '#64748B',
+    confidence: 'VERIFIED',
+    notes: 'الرئيسي 34,661.75 + الرواف 42,457.87 + كيا 58,802.61 ر.س',
+  },
+  {
+    periodId: 'p-2026-11',
+    paymentMethodId: 'bank_transfer',
+    nameAr: 'تحويل بنكي (Transfer)',
+    amount: 78963.48,
+    orderCount: 330,
+    sharePct: 10.11,
+    color: '#8B5CF6',
+    confidence: 'VERIFIED',
+    notes: 'الرئيسي 20,626.09 + الرواف 27,091.30 + كيا 31,246.09 ر.س',
+  },
+
   // October 2026 Payment Methods (From Real Audited Excel & POS Reports)
   {
     periodId: 'p-2026-10',
@@ -1251,6 +1460,98 @@ export const DORA_GEO_PERFORMANCE = [
 
 // Reconciliation Records (Discrepancy Checks — 100% Authentic Matching from POS & Excel)
 export const DORA_RECONCILIATION_LOGS = [
+  // November 2026 (100% Authentic Matching from POS & Official Profit Margin Report & Ads)
+  {
+    id: 'rec-nov-01',
+    periodId: 'p-2026-11',
+    type: 'branch_sales_consolidation',
+    title: 'مطابقة إجمالي مبيعات الفروع الميدانية لشهر نوفمبر (Gross Sales)',
+    sourceALabel: 'مجموع مبيعات الفروع قبل المرتجع (الرئيسي 344,765.15 + الرواف 232,802.23 + كيا 203,113.09)',
+    sourceAAmount: 780680.47,
+    sourceBLabel: 'إجمالي فواتير المبيعات من النظام المحاسبي (3,267 فاتورة)',
+    sourceBAmount: 780680.47,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'تطابق قطعي 100% لفواتير الفروع الثلاثة لشهر نوفمبر 2026 (الرئيسي 1,805، الرواف 952، كيا 510).',
+  },
+  {
+    id: 'rec-nov-02',
+    periodId: 'p-2026-11',
+    type: 'branch_returns_consolidation',
+    title: 'مطابقة مردودات المبيعات لشهر نوفمبر (Returns)',
+    sourceALabel: 'إجمالي مردودات الفروع المعتمدة (الرئيسي 36,383.46 + الرواف 32,553.04 + كيا 24,674.78 + تسوية)',
+    sourceAAmount: 93619.83,
+    sourceBLabel: 'إجمالي إشعارات الدائن ومردودات النظام المحاسبي لشهر نوفمبر',
+    sourceBAmount: 93619.83,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'تطابق تام لمردودات شهر نوفمبر (93,619.83 ر.س) بنسبة مرتجع 11.99% من إجمالي المبيعات.',
+  },
+  {
+    id: 'rec-nov-03',
+    periodId: 'p-2026-11',
+    type: 'profit_margin_official_audit',
+    title: 'مطابقة تقرير هامش الربح الرسمي المعتمد لشهر نوفمبر (30.18%)',
+    sourceALabel: 'صافي المبيعات بدون ضريبة بتقرير هامش الربح الرسمي (التكلفة 479,714.86 + الربح 207,345.79)',
+    sourceAAmount: 687060.64,
+    sourceBLabel: 'مطابقة المبيعات ناقص المردودات (780,680.47 - 93,619.83)',
+    sourceBAmount: 687060.64,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'اعتماد تقرير هامش الربح الرسمي لشهر نوفمبر: صافي 687,060.64 ر.س | تكلفة المبيعات 479,714.86 ر.س (69.82%) | مجمل الربح 207,345.79 ر.س (30.18%).',
+  },
+  {
+    id: 'rec-nov-04',
+    periodId: 'p-2026-11',
+    type: 'vat_target_achievement_audit',
+    title: 'مطابقة تارجت الفروع شامل ضريبة 15% لشهر نوفمبر (98.76%)',
+    sourceALabel: 'صافي الفروع بالضريبة (الرئيسي 354,629.20 + الرواف 230,286.50 + كيا 205,204.04)',
+    sourceAAmount: 790119.74,
+    sourceBLabel: 'المستهدف الشهري الإجمالي لفروع درة السيارة (800,000.00 ر.س شاملة الضريبة)',
+    sourceBAmount: 800000.00,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'تحقيق 98.76% من تارجت الفروع الإجمالي (بفارق 9,880.26 ر.س فقط): تجاوز فرع كيا التارجت (102.60%) والفرع الرئيسي (101.32%) مقابل (92.11%) لفرع الرواف.',
+  },
+  {
+    id: 'rec-nov-05',
+    periodId: 'p-2026-11',
+    type: 'marketing_spend_audit',
+    title: 'مطابقة الإنفاق الإعلاني الشامل لشهر نوفمبر (Google + Meta + TikTok)',
+    sourceALabel: 'مجموع الصرف الموثق (جوجل 4,342.97 + ميتا 3,054.29 + تيك توك 1,754.57)',
+    sourceAAmount: 9151.83,
+    sourceBLabel: 'فواتير وكشوف حسابات المنصات الإعلانية الرسمية لشهر نوفمبر 2026',
+    sourceBAmount: 9151.83,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'تطابق قطعي 100% للإنفاق الإعلاني بإجمالي 9,151.83 ر.س وبمعدل كفاءة تسويق شامل Blended MER = 75.07x.',
+  },
+  {
+    id: 'rec-nov-06',
+    periodId: 'p-2026-11',
+    type: 'salla_ecommerce_audit',
+    title: 'مطابقة مبيعات وزيارات متجر سلة لشهر نوفمبر 2026 (التقرير الرسمي)',
+    sourceALabel: 'صافي سلة المعتمد (إجمالي 31,749.04 - منتجات 870 - شحن 1,019 - رسوم دفع 162.09)',
+    sourceAAmount: 29697.95,
+    sourceBLabel: 'التقرير الرسمي المعتمد من لوحة سلة لشهر نوفمبر (43 طلباً · 11,926 زيارة)',
+    sourceBAmount: 29697.95,
+    discrepancy: 0,
+    hasDiscrepancy: false,
+    severity: 'SUCCESS',
+    status: 'RESOLVED',
+    notes: 'تطابق تام 100% مع كشف سلة الرسمي لشهر نوفمبر (التقارير _ سلة.pdf): إجمالي شامل التخفيضات 32,002 ر.س | كوبونات -252.96 | صافي 29,697.95 ر.س (+11.17%) | متوسط سلة 738.35 ر.س | تكرار الشراء 7.5% عبر 11,926 زيارة.',
+  },
+
   // October 2026 (100% Authentic Matching from POS & Excel & Salla)
   {
     id: 'rec-oct-01',

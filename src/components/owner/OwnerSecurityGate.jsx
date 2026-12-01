@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import {
-  Lock,
   Unlock,
   Eye,
   EyeOff,
   AlertCircle,
-  ShieldCheck
+  ShieldCheck,
+  Delete
 } from 'lucide-react';
 
 const VAULT_SESSION_KEY = 'dora_owner_vault_unlocked';
@@ -37,6 +38,7 @@ export default function OwnerSecurityGate({ onUnlock }) {
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [lockoutTimer, setLockoutTimer] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [shakeKey, setShakeKey] = useState(0);
 
   // Lockout countdown timer
   React.useEffect(() => {
@@ -57,6 +59,7 @@ export default function OwnerSecurityGate({ onUnlock }) {
       } else {
         const nextAttempts = failedAttempts + 1;
         setFailedAttempts(nextAttempts);
+        setShakeKey((k) => k + 1);
         if (nextAttempts >= MAX_FAILED_ATTEMPTS) {
           setLockoutTimer(LOCKOUT_DURATION_SEC);
           setError(`تم تجاوز عدد المحاولات المسموح بها! يرجى الانتظار ${LOCKOUT_DURATION_SEC} ثانية لحماية البوابة.`);
@@ -109,61 +112,73 @@ export default function OwnerSecurityGate({ onUnlock }) {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center p-4 bg-[#F8FAFC]" dir="rtl">
-      {/* Hand-drawn / Sketchy Architectural Blueprint Card with SHARP CORNERS */}
-      <div className="relative w-full max-w-md bg-white border-2 border-slate-900 p-6 sm:p-8 shadow-[6px_6px_0px_0px_#0F172A] rounded-none text-center">
-        
-        {/* Hand-drawn Sketchy SVG Lock Doodle */}
+    <div
+      className="owner-ios-ui min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#EEF2F7] via-[#F8FAFC] to-[#E2E8F0] text-[#0F172A] select-none"
+      dir="rtl"
+    >
+      {/* 3D Tactile Vault Card */}
+      <motion.div
+        key={shakeKey}
+        initial={{ opacity: 0, y: 14, scale: 0.98 }}
+        animate={
+          shakeKey > 0
+            ? { opacity: 1, y: 0, scale: 1, x: [-9, 9, -7, 7, -4, 4, 0] }
+            : { opacity: 1, y: 0, scale: 1, x: 0 }
+        }
+        transition={{ duration: shakeKey > 0 ? 0.36 : 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="relative w-full max-w-[400px] bg-gradient-to-b from-white to-[#F8FAFC] rounded-[28px] border border-white/90 p-6 sm:p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.22),0_0_0_1px_rgba(15,23,42,0.06)] text-center"
+      >
+        {/* 3D Metallic Lock Emblem */}
         <div className="flex justify-center mb-4">
-          <svg className="w-16 h-16" viewBox="0 0 64 64" fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            {/* Shackle: sketchy curved arc */}
-            <path d="M22 28V18C22 12.5 26.5 8 32 8C37.5 8 42 12.5 42 18V28" strokeDasharray="1 0" />
-            {/* Body: sharp rectangle with sketch lines */}
-            <rect x="14" y="28" width="36" height="28" fill="#F1F5F9" />
-            {/* Keyhole */}
-            <circle cx="32" cy="40" r="3" fill="#0F172A" />
-            <path d="M32 43V48" strokeWidth="3" />
-            {/* Sketch Accent Marks */}
-            <path d="M18 34L26 34" stroke="#94A3B8" strokeWidth="1.5" />
-            <path d="M18 38L24 38" stroke="#94A3B8" strokeWidth="1.5" />
-            <path d="M48 20L54 16" stroke="#EAB308" strokeWidth="2" />
-            <path d="M51 25L57 23" stroke="#EAB308" strokeWidth="2" />
-          </svg>
+          <motion.div
+            animate={{ scale: pin.length > 0 ? 1.05 : 1 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 25 }}
+            className="w-16 h-16 rounded-2xl bg-gradient-to-b from-[#0F172A] to-[#1E293B] border border-slate-700/80 shadow-[0_10px_22px_rgba(15,23,42,0.28),inset_0_1px_1px_rgba(255,255,255,0.25)] flex items-center justify-center"
+          >
+            <svg className="w-9 h-9" viewBox="0 0 64 64" fill="none" stroke="#F8FAFC" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 28V18C22 12.5 26.5 8 32 8C37.5 8 42 12.5 42 18V28" stroke="#FBBF24" />
+              <rect x="15" y="28" width="34" height="26" rx="6" fill="#0F172A" stroke="#F8FAFC" />
+              <circle cx="32" cy="39" r="3" fill="#FBBF24" stroke="none" />
+              <path d="M32 42V47" stroke="#FBBF24" strokeWidth="3" />
+            </svg>
+          </motion.div>
         </div>
 
-        {/* Title & Handwritten subheader */}
-        <div className="border-b-2 border-dashed border-slate-300 pb-3 mb-5">
-          <h1 className="text-xl font-black text-slate-900 tracking-tight">
-            درة السيارة ( owner )
+        {/* Title & Subheader */}
+        <div className="border-b border-slate-200/80 pb-3.5 mb-5">
+          <h1 className="text-xl font-black text-[#0F172A] tracking-tight">
+            خزنة درة السيارة (Owner)
           </h1>
-          <p className="text-xs text-slate-600 mt-1 font-mono font-bold">
-            [ وصول مقيد ومحمي برموز أمان خاصة ]
+          <p className="text-xs text-slate-500 mt-1 font-bold">
+            وصول مقيد ومحمي برموز أمان مشفرة
           </p>
         </div>
 
-        {/* PIN Boxes - Sharp Rectangles */}
-        <div className="mb-6">
-          <div className="flex justify-center items-center gap-2 mb-4">
+        {/* 3D Recessed PIN Slots */}
+        <div className="mb-5">
+          <div className="flex justify-center items-center gap-2.5 mb-4" dir="ltr">
             {[0, 1, 2, 3].map((idx) => {
               const isFilled = pin.length > idx;
               return (
-                <div
+                <motion.div
                   key={idx}
-                  className={`w-10 h-12 border-2 border-slate-900 rounded-none flex items-center justify-center font-mono text-xl font-black transition-all ${
+                  animate={isFilled ? { scale: [1, 1.1, 1] } : { scale: 1 }}
+                  transition={{ duration: 0.18 }}
+                  className={`w-12 h-13 rounded-2xl flex items-center justify-center font-mono text-xl font-black transition-all ${
                     isFilled
-                      ? 'bg-amber-100 text-slate-950 shadow-[2px_2px_0px_0px_#0F172A]'
-                      : 'bg-slate-50 text-transparent'
+                      ? 'bg-gradient-to-b from-amber-50 to-amber-100 border-2 border-amber-500 text-[#0F172A] shadow-[0_4px_10px_rgba(245,158,11,0.22),inset_0_1px_2px_rgba(255,255,255,0.8)]'
+                      : 'bg-slate-100 border border-slate-200/90 text-transparent shadow-[inset_0_2px_5px_rgba(15,23,42,0.08)]'
                   }`}
                 >
                   {isFilled ? (showPin ? pin[idx] : '●') : ''}
-                </div>
+                </motion.div>
               );
             })}
           </div>
 
           {/* Fallback Direct Input */}
           <form onSubmit={handleSubmit} className="flex items-center justify-center gap-2">
-            <div className="relative w-44">
+            <div className="relative w-48">
               <input
                 type={showPin ? 'text' : 'password'}
                 value={pin}
@@ -171,12 +186,13 @@ export default function OwnerSecurityGate({ onUnlock }) {
                 onChange={(e) => setPin(e.target.value)}
                 placeholder={lockoutTimer > 0 ? `انتظر ${lockoutTimer} ثانية` : 'أدخل رمز الأمان...'}
                 maxLength={12}
-                className="w-full bg-slate-50 disabled:bg-slate-200 border-2 border-slate-800 rounded-none px-3 py-1.5 text-center font-mono text-xs font-bold text-slate-900 outline-none focus:bg-white transition-colors"
+                className="w-full bg-slate-100/90 disabled:bg-slate-200 border border-slate-200 rounded-xl px-3 py-2 text-center font-mono text-xs font-bold text-[#0F172A] placeholder:text-slate-400 outline-none focus:bg-white focus:border-amber-500 shadow-[inset_0_2px_4px_rgba(15,23,42,0.06)] transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPin(!showPin)}
-                className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0F172A] transition-colors"
+                aria-label="إظهار أو إخفاء الرمز"
               >
                 {showPin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -184,64 +200,87 @@ export default function OwnerSecurityGate({ onUnlock }) {
           </form>
 
           {error && (
-            <div className="mt-2.5 flex items-center justify-center gap-1 text-xs text-rose-600 font-bold">
-              <AlertCircle className="w-3.5 h-3.5" />
+            <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-rose-600 font-bold bg-rose-50 border border-rose-200 rounded-xl py-1.5 px-3">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
         </div>
 
-        {/* Tactile Keypad - Sharp rectangular buttons with hard drop shadow */}
-        <div className="grid grid-cols-3 gap-2 max-w-[240px] mx-auto mb-5">
+        {/* 3D Tactile Physical Keypad */}
+        <div className="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto mb-5" dir="ltr">
           {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-            <button
+            <motion.button
               key={num}
               type="button"
+              whileHover={{ y: -1 }}
+              whileTap={{ y: 4, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 600, damping: 28 }}
               onClick={() => handleDigitClick(num.toString())}
-              className="h-11 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 font-mono text-base font-black rounded-none shadow-[2px_2px_0px_0px_#0F172A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+              className="h-12 rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-100 hover:to-slate-50 text-[#0F172A] font-mono text-lg font-black shadow-[0_4px_0_#CBD5E1,0_6px_12px_rgba(15,23,42,0.08)] active:shadow-[0_1px_0_#CBD5E1,0_2px_4px_rgba(15,23,42,0.08)] cursor-pointer select-none flex items-center justify-center"
             >
               {num}
-            </button>
+            </motion.button>
           ))}
-          <button
+
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ y: 4, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 600, damping: 28 }}
             onClick={handleClear}
-            className="h-11 border-2 border-slate-900 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 text-xs font-bold rounded-none shadow-[2px_2px_0px_0px_#0F172A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+            className="h-12 rounded-2xl border border-rose-200/80 bg-gradient-to-b from-rose-50 to-rose-100/80 text-rose-700 text-xs font-black shadow-[0_4px_0_#FECDD3,0_6px_12px_rgba(244,63,94,0.08)] active:shadow-[0_1px_0_#FECDD3] cursor-pointer select-none flex items-center justify-center"
           >
             مسح
-          </button>
-          <button
+          </motion.button>
+
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ y: 4, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 600, damping: 28 }}
             onClick={() => handleDigitClick('0')}
-            className="h-11 border-2 border-slate-900 bg-white hover:bg-slate-100 text-slate-900 font-mono text-base font-black rounded-none shadow-[2px_2px_0px_0px_#0F172A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+            className="h-12 rounded-2xl border border-slate-200/90 bg-gradient-to-b from-white to-slate-100 hover:to-slate-50 text-[#0F172A] font-mono text-lg font-black shadow-[0_4px_0_#CBD5E1,0_6px_12px_rgba(15,23,42,0.08)] active:shadow-[0_1px_0_#CBD5E1,0_2px_4px_rgba(15,23,42,0.08)] cursor-pointer select-none flex items-center justify-center"
           >
             0
-          </button>
-          <button
+          </motion.button>
+
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ y: 4, scale: 0.96 }}
+            transition={{ type: 'spring', stiffness: 600, damping: 28 }}
             onClick={handleBackspace}
-            className="h-11 border-2 border-slate-900 bg-slate-100 hover:bg-amber-50 text-slate-600 hover:text-amber-800 text-xs font-bold rounded-none shadow-[2px_2px_0px_0px_#0F172A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer"
+            className="h-12 rounded-2xl border border-amber-200/80 bg-gradient-to-b from-amber-50 to-amber-100/80 text-amber-800 text-xs font-black shadow-[0_4px_0_#FDE68A,0_6px_12px_rgba(245,158,11,0.08)] active:shadow-[0_1px_0_#FDE68A] cursor-pointer select-none flex items-center justify-center"
+            aria-label="حذف رقم"
           >
-            ⌫
-          </button>
+            <Delete className="w-4 h-4" />
+          </motion.button>
         </div>
 
-        {/* Enter Button - Sharp Brutalist Style */}
-        <button
+        {/* 3D Beveled Enter Button */}
+        <motion.button
           type="button"
+          whileHover={{ y: -1 }}
+          whileTap={{ y: 4, scale: 0.98 }}
+          transition={{ type: 'spring', stiffness: 550, damping: 28 }}
           onClick={handleSubmit}
-          className="w-full py-2.5 border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-none shadow-[3px_3px_0px_0px_#0F172A] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          disabled={lockoutTimer > 0 || isVerifying}
+          className="w-full py-3 rounded-2xl border border-amber-500 bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#0F172A] font-black text-xs shadow-[0_5px_0_#B45309,0_10px_20px_rgba(217,119,6,0.28)] active:shadow-[0_1px_0_#B45309,0_3px_8px_rgba(217,119,6,0.2)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
-          <Unlock className="w-3.5 h-3.5" />
-          <span>فتح الخزنة التنفيذية</span>
-        </button>
+          <Unlock className="w-4 h-4" />
+          <span>{isVerifying ? 'جاري التحقق المشفر...' : 'فتح الخزنة التنفيذية'}</span>
+        </motion.button>
 
         {/* Footer info */}
-        <div className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-mono font-bold">
-          <span>تشفير جلسة محلي ✓</span>
+        <div className="mt-5 pt-3 border-t border-slate-200/80 flex items-center justify-between text-[10px] text-slate-500 font-bold">
+          <span className="inline-flex items-center gap-1 text-emerald-700">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            تشفير SHA-256 محلي
+          </span>
           <span>طبقة حماية مشفرة</span>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

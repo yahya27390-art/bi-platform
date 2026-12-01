@@ -133,22 +133,25 @@ export const ORDER_TYPES = {
  * Returns allowed branch for user:
  * - Khaled: Main Branch (الفرع الرئيسي)
  * - Abdulaziz: Rawaf Branch (فرع الرواف)
- * - Saleh & Taha (Online Store): Kia Branch (فرع كيا المتخصص)
- * - Admin/Owner/Others: null (All branches allowed)
+ * - Saleh & Taha: Strictly locked to Kia Branch (فرع كيا المتخصص)
+ * - Admin, Owner: null (All branches allowed)
  */
 export function getUserAssignedBranch(user) {
   if (!user) return null;
   const username = String(user.username || '').toLowerCase();
   const name = String(user.name || '').toLowerCase();
-  
+  const userId = String(user.id || '').toLowerCase();
+
+  // Branch isolation:
   if (username.includes('khaled') || name.includes('خالد')) {
     return BRANCH_KEYS.MAIN;
   }
   if (username.includes('abdulaziz') || name.includes('عبد العزيز') || name.includes('عبدالعزيز')) {
     return BRANCH_KEYS.RAWAF;
   }
-  // Online Store & Kia Branch are unified
+  // Saleh and Taha are strictly locked to Kia Branch only
   if (
+    userId === 'user-saleh' ||
     username.includes('saleh') ||
     name.includes('صالح') ||
     username.includes('taha') ||
@@ -156,27 +159,59 @@ export function getUserAssignedBranch(user) {
   ) {
     return BRANCH_KEYS.KIA;
   }
-  return null; // Admin / Full Management
+
+  const role = String(user.role || '').toUpperCase();
+  if (role === 'ADMIN' || role === 'OWNER') {
+    return null; // Admin / Owner full management
+  }
+
+  return null;
 }
 
 export function getUserBranchStaffTitle(user) {
   if (!user) return 'إدارة المنصة / الإدارة العامة';
   const username = String(user.username || '').toLowerCase();
   const name = String(user.name || '').toLowerCase();
-  
+  const userId = String(user.id || '').toLowerCase();
+
+  if (userId === 'user-saleh' || username.includes('saleh') || name.includes('صالح')) {
+    return 'مسؤول فرع كيا المتخصص';
+  }
   if (username.includes('taha') || name.includes('طه')) {
     return 'مسؤول المتجر الإلكتروني (فرع كيا)';
   }
+
   const branch = getUserAssignedBranch(user);
   if (branch === BRANCH_KEYS.MAIN) return 'موظف الفرع الرئيسي';
   if (branch === BRANCH_KEYS.RAWAF) return 'موظف فرع الرواف';
   if (branch === BRANCH_KEYS.KIA) return 'موظف فرع كيا';
+
+  const role = String(user.role || '').toUpperCase();
+  if (role === 'ADMIN' || role === 'OWNER') {
+    return 'إدارة المنصة / الإدارة العامة';
+  }
   return 'إدارة المنصة / الإدارة العامة';
 }
 
 const HOSTINGER_ORDERS_API = typeof window !== 'undefined' && window.location.hostname === 'bi.doracar.com'
   ? '/api/customer_orders.php'
   : 'https://bi.doracar.com/api/customer_orders.php';
+
+/**
+ * Universal safe timestamp parser (handles ISO, space-separated, UTC, and Safari peculiarities)
+ */
+export function parseSafeTimestamp(dateVal) {
+  if (!dateVal) return 0;
+  if (typeof dateVal === 'number') return isNaN(dateVal) ? 0 : dateVal;
+  const raw = String(dateVal).trim();
+  if (!raw) return 0;
+  // Convert "YYYY-MM-DD HH:mm:ss" to "YYYY-MM-DDTHH:mm:ss"
+  const isoFormatted = raw.replace(' ', 'T');
+  const parsed = Date.parse(isoFormatted);
+  if (!isNaN(parsed)) return parsed;
+  const direct = Date.parse(raw);
+  return isNaN(direct) ? 0 : direct;
+}
 
 export function getLocalCustomerOrders() {
   if (typeof window === 'undefined') return [];
@@ -203,7 +238,7 @@ export function saveLocalCustomerOrders(orders) {
 }
 
 /**
- * Fetch orders from Hostinger server and merge with local cache
+ * Fetch orders from Hostinger server and merge with local cache using safe timestamps
  */
 export async function syncCustomerOrdersFromServer() {
   try {
@@ -215,16 +250,10 @@ export async function syncCustomerOrdersFromServer() {
       const data = await res.json();
       if (Array.isArray(data.orders)) {
         const local = getLocalCustomerOrders();
-        const map = new Map(local.map(o => [String(o.id), o]));
-        data.orders.forEach(remote => {
-          if (!remote || !remote.id) return;
-          const remoteId = String(remote.id);
-          const existing = map.get(remoteId);
-          if (!existing || (remote.updatedAt && new Date(remote.updatedAt) > new Date(existing.updatedAt || 0))) {
-            map.set(remoteId, remote);
-          }
-        });
-        const merged = Array.from(map.values());
+        const serverIds = new Set(data.orders.map(o => String(o.id)));
+        // Preserve any draft/offline orders created locally not yet seen by server
+        const localOnly = local.filter(o => o && o.id && !serverIds.has(String(o.id)));
+        const merged = [...data.orders, ...localOnly];
         saveLocalCustomerOrders(merged);
         return merged;
       }
@@ -240,12 +269,49 @@ export async function syncCustomerOrdersFromServer() {
  */
 export function upsertCustomerOrder(order) {
   const all = getLocalCustomerOrders();
-  const index = all.findIndex(o => String(o.id) === String(order.id));
+  const idStr = String(order.id || '');
+  const orderNumStr = String(order.orderNumber || '');
+
+  // Priority 1: Match strictly by unique internal ID first (prevents cross-branch collision when SO numbers match)
+  let index = -1;
+  if (idStr) {
+    index = all.findIndex(o => o && String(o.id) === idStr);
+  }
+  // Priority 2: Fallback to orderNumber only if id is missing or unmatched, scoped strictly by branch
+  if (index === -1 && orderNumStr) {
+    index = all.findIndex(o => {
+      if (!o || String(o.orderNumber) !== orderNumStr) return false;
+      if (!order.branch || !o.branch) return true;
+      return o.branch === order.branch;
+    });
+  }
+
   const now = new Date().toISOString();
   let updated;
 
   if (index >= 0) {
-    updated = { ...all[index], ...order, updatedAt: now };
+    const target = all[index];
+    const oldStatus = target.status;
+    const newStatus = order.status || oldStatus;
+    let history = Array.isArray(order.statusHistory)
+      ? [...order.statusHistory]
+      : Array.isArray(target.statusHistory)
+      ? [...target.statusHistory]
+      : [];
+
+    if (oldStatus && newStatus && oldStatus !== newStatus) {
+      const alreadyHasStatus = history.some(h => h.status === newStatus && Math.abs(parseSafeTimestamp(h.time) - Date.now()) < 5000);
+      if (!alreadyHasStatus) {
+        history.push({
+          status: newStatus,
+          time: now,
+          by: order.recordedByUser || 'المستخدم',
+          note: order.notes ? `تغيير الحالة إلى [${ORDER_STATUSES[newStatus]?.label || newStatus}]` : ''
+        });
+      }
+    }
+
+    updated = { ...target, ...order, status: newStatus, statusHistory: history, updatedAt: now };
     all[index] = updated;
   } else {
     updated = {
@@ -273,23 +339,27 @@ export function upsertCustomerOrder(order) {
 }
 
 /**
- * Quick status update helper
+ * Status update helper with strict ID matching and authoritative server persistence
  */
-export function updateCustomerOrderStatus(orderId, newStatus, staffName = 'موظف درة السيارات', note = '') {
+export async function updateCustomerOrderStatus(orderId, newStatus, staffName = 'موظف درة السيارات', note = '') {
   const all = getLocalCustomerOrders();
-  const index = all.findIndex(o => String(o.id) === String(orderId));
-  if (index === -1) return null;
+  const idStr = String(orderId);
+  // Match strictly by unique id first
+  let index = all.findIndex(o => o && String(o.id) === idStr);
+  if (index === -1) {
+    index = all.findIndex(o => o && String(o.orderNumber) === idStr);
+  }
 
   const now = new Date().toISOString();
-  const target = all[index];
-  const history = Array.isArray(target.statusHistory) ? target.statusHistory : [];
+  const target = index !== -1 ? all[index] : null;
+  const history = target && Array.isArray(target.statusHistory) ? target.statusHistory : [];
 
   const historyEntry = { status: newStatus, time: now, by: staffName };
   if (note && note.trim()) {
     historyEntry.note = note.trim();
   }
 
-  const updated = {
+  const updated = target ? {
     ...target,
     status: newStatus,
     updatedAt: now,
@@ -297,19 +367,37 @@ export function updateCustomerOrderStatus(orderId, newStatus, staffName = 'مو�
       ...history,
       historyEntry
     ]
+  } : {
+    id: idStr,
+    status: newStatus,
+    updatedAt: now
   };
 
-  all[index] = updated;
-  saveLocalCustomerOrders(all);
+  if (index !== -1) {
+    all[index] = updated;
+    saveLocalCustomerOrders(all);
+  }
 
-  // Background server sync
-  fetch(HOSTINGER_ORDERS_API, {
-    method: 'POST',
-    headers: getSecureHeaders(),
-    body: JSON.stringify({ action: 'update_status', id: orderId, status: newStatus, staffName, note: note || '' })
-  }).catch(err => {
-    console.warn('Background server status update error:', err);
-  });
+  // Authoritative server sync with await and exact ID
+  try {
+    const res = await fetch(HOSTINGER_ORDERS_API, {
+      method: 'POST',
+      headers: getSecureHeaders(),
+      body: JSON.stringify({ 
+        action: 'update_status', 
+        id: (target && target.id) ? target.id : orderId, 
+        branch: target ? target.branch : '',
+        status: newStatus, 
+        staffName, 
+        note: note || '' 
+      })
+    });
+    if (!res.ok) {
+      console.warn('Background server status update returned non-OK status:', res.status);
+    }
+  } catch (err) {
+    console.warn('Background server status update network error:', err);
+  }
 
   return updated;
 }

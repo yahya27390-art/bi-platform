@@ -122,8 +122,8 @@ export default function MediaBuying() {
             <span className={`w-2 h-2 rounded-full ${tiktokConfig.isConnected ? 'bg-emerald-500 animate-pulse' : 'bg-rose-400'}`} />
           </button>
 
-          <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-2xl p-1 shadow-inner">
-            {periods?.slice(0, 3).map(p => (
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-2xl p-1 shadow-inner">
+            {periods?.slice(0, 4).map(p => (
               <button
                 key={p.id}
                 onClick={() => setPeriodId(p.id)}

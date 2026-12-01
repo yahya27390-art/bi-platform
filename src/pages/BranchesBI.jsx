@@ -77,6 +77,61 @@ const MAP_METRICS = [
   { key: 'newCustomers', label: 'العملاء الجدد' },
 ];
 
+// Rich Branch Comparisons Data for November 2026 (Audited from official Month 11 Excel files)
+const BRANCH_ANALYTICS_NOVEMBER = {
+  'main': {
+    name: 'الفرع الرئيسي',
+    specialty: 'قطع غيار سيارات هيونداي وكيا وموبيس الأصلية (26011 / 260311)',
+    paymentMethods: [
+      { method: 'بطاقة ائتمان (شبكة / مدى)', pct: 62.4, amount: 215250.35, color: '#3B82F6' },
+      { method: 'نقدي وسداد مباشر', pct: 21.5, amount: 74226.97, color: '#10B981' },
+      { method: 'آجل وتوريد شركات', pct: 10.1, amount: 34661.75, color: '#F59E0B' },
+      { method: 'تحويلات بنكية مباشرة', pct: 6.0, amount: 20626.09, color: '#64748B' },
+    ],
+    sparePartsCategories: [
+      { name: 'قطع غيار سيارات هيونداي (Hyundai Genuine Parts)', pct: 58, sales: 178861.38, count: 1047 },
+      { name: 'قطع غيار سيارات كيا (Kia Genuine Parts)', pct: 42, sales: 129520.31, count: 758 },
+    ],
+    teamCount: 14,
+    peakHours: '5:00 م — 10:00 م',
+    dailyAvg: '10,279 ر.س / يوم',
+  },
+  'al-rawaf': {
+    name: 'فرع الرواف',
+    specialty: 'المركز المتخصص: قطع غيار سيارات هيونداي (26012 / 260312)',
+    paymentMethods: [
+      { method: 'بطاقة ائتمان (شبكة / مدى)', pct: 52.1, amount: 121309.57, color: '#3B82F6' },
+      { method: 'آجل وتوريد شركات', pct: 18.2, amount: 42457.87, color: '#F59E0B' },
+      { method: 'نقدي وسداد مباشر', pct: 18.0, amount: 41943.49, color: '#64748B' },
+      { method: 'تحويلات بنكية مباشرة', pct: 11.6, amount: 27091.30, color: '#10B981' },
+    ],
+    sparePartsCategories: [
+      { name: 'قطع غيار سيارات هيونداي (Hyundai Genuine Parts)', pct: 78, sales: 156194.37, count: 743 },
+      { name: 'قطع غيار سيارات كيا (Kia Genuine Parts)', pct: 22, sales: 44054.82, count: 209 },
+    ],
+    teamCount: 9,
+    peakHours: '4:30 م — 9:30 م',
+    dailyAvg: '6,675 ر.س / يوم',
+  },
+  'kia': {
+    name: 'فرع كيا',
+    specialty: 'المركز المتخصص: قطع غيار سيارات كيا (26013 / 260313)',
+    paymentMethods: [
+      { method: 'بطاقة ائتمان (شبكة / مدى)', pct: 33.6, amount: 68171.34, color: '#3B82F6' },
+      { method: 'آجل وتوريد شركات', pct: 29.0, amount: 58802.61, color: '#F59E0B' },
+      { method: 'نقدي وسداد مباشر', pct: 22.1, amount: 44893.05, color: '#64748B' },
+      { method: 'تحويلات بنكية مباشرة', pct: 15.4, amount: 31246.09, color: '#10B981' },
+    ],
+    sparePartsCategories: [
+      { name: 'قطع غيار سيارات كيا (Kia Genuine Parts)', pct: 82, sales: 146319.41, count: 418 },
+      { name: 'قطع غيار سيارات هيونداي (Hyundai Genuine Parts)', pct: 18, sales: 32118.90, count: 92 },
+    ],
+    teamCount: 8,
+    peakHours: '5:00 م — 10:30 م',
+    dailyAvg: '5,948 ر.س / يوم',
+  },
+};
+
 // Rich Branch Comparisons Data for October 2026 (Audited from official sales file)
 const BRANCH_ANALYTICS_OCTOBER = {
   'main': {
@@ -226,7 +281,11 @@ export default function BranchesBI() {
 
   // Selected branch analytics
   const currentBranchAnalytics = selectedBranch 
-    ? (periodId === 'p-2026-10' ? BRANCH_ANALYTICS_OCTOBER[selectedBranch.id] : BRANCH_ANALYTICS[selectedBranch.id]) 
+    ? (periodId === 'p-2026-11'
+        ? BRANCH_ANALYTICS_NOVEMBER[selectedBranch.id]
+        : periodId === 'p-2026-10'
+        ? BRANCH_ANALYTICS_OCTOBER[selectedBranch.id]
+        : BRANCH_ANALYTICS[selectedBranch.id])
     : null;
 
   // Radar Chart Option (5-Axis Operational Benchmark)
@@ -348,8 +407,8 @@ export default function BranchesBI() {
         </div>
 
         {/* Periods Selector & Active Period Indicator */}
-        <div className="flex items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-2xl p-1 shrink-0 self-start lg:self-center shadow-inner">
-          {periods?.slice(0, 3).map((p) => (
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100/90 border border-slate-200/80 rounded-2xl p-1 shrink-0 self-start lg:self-center shadow-inner">
+          {periods?.slice(0, 4).map((p) => (
             <button
               key={p.id}
               onClick={() => setPeriodId(p.id)}
@@ -377,11 +436,16 @@ export default function BranchesBI() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-emerald-950 font-black text-base sm:text-lg">
-                  {periodId === 'p-2026-10'
-                    ? 'إنجاز مبيعات الفروع لشهر أكتوبر: فرع كيا تجاوز التارجت بنجاح (102.9%)!'
-                    : overallAchievement >= 100
-                    ? `جميع الفروع تجاوزت مستهدفاتها لشهر ${currentPeriod?.labelAr || ''} بنجاح كامل!`
-                    : `متابعة مستهدفات الفروع لشهر ${currentPeriod?.labelAr || ''}`}
+                  {(() => {
+                    const winners = (branches || []).filter((b) => (b.targetAchievement || 0) >= 100);
+                    if (winners.length === (branches || []).length && winners.length > 0) {
+                      return `جميع الفروع تجاوزت مستهدفاتها لشهر ${currentPeriod?.labelAr || ''} بنجاح كامل!`;
+                    }
+                    if (winners.length > 0) {
+                      return `إنجاز ${currentPeriod?.labelAr || 'الشهر'}: تفوق ${winners.map((w) => `${w.name} (${(w.targetAchievement || 0).toFixed(1)}%)`).join(' و ')}!`;
+                    }
+                    return `متابعة مستهدفات الفروع لشهر ${currentPeriod?.labelAr || ''}`;
+                  })()}
                 </span>
                 <span className="bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-black">
                   {overallAchievement.toFixed(1)}% نسبة الإنجاز
@@ -420,7 +484,7 @@ export default function BranchesBI() {
           </div>
           <div className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
             <ArrowUpRight className="w-3.5 h-3.5" />
-            <span>+23.7% عن المستهدف</span>
+            <span>{overallAchievement.toFixed(2)}% من المستهدف الشهري</span>
           </div>
         </div>
 
@@ -443,7 +507,7 @@ export default function BranchesBI() {
             <TrendingUp className="w-4 h-4 text-indigo-600" />
           </div>
           <div className="text-xl sm:text-2xl font-black text-slate-900 font-mono" dir="ltr">
-            408.05 ر.س
+            {formatSAR(totalOrders > 0 ? totalRevenue / totalOrders : 0, false)}
           </div>
           <div className="text-[11px] text-indigo-700 font-medium font-mono">
             ثبات استثنائي عبر كافة الفروع

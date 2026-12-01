@@ -260,6 +260,49 @@ const SAUDI_CITIES_GEO = [
 
 // Verified Historical & Live Datasets per Audited Period
 const CITY_METRICS_BY_PERIOD = {
+  'p-2026-11': {
+    buraydah: {
+      physicalSales: 687069.19,
+      onlineSales: 29697.95,
+      sales: 687069.19,
+      activeUsers: 760,
+      sessions: 940,
+      conversions: 43,
+      tag: 'المركز الرئيسي للفروع (3 فروع معتمدة - نوفمبر)',
+      notes: 'مبيعات الفروع الثلاثة بالقصيم لشهر نوفمبر 2026 (صافي بدون ضريبة): الرئيسي (308.4K) + الرواف (200.2K) + كيا (178.4K) + 43 طلب سلة (29,697.95 ر.س)',
+    },
+    jeddah: {
+      physicalSales: 0, onlineSales: 0, sales: 0,
+      activeUsers: 3310, sessions: 3907, conversions: 0,
+      tag: 'الأولى بزيارات سلة: جدة (3,907 زيارة)',
+      notes: 'تصفح متجر سلة الرسمي وحملات Google Search في مدينة جدة خلال نوفمبر 2026',
+    },
+    riyadh: {
+      physicalSales: 0, onlineSales: 0, sales: 0,
+      activeUsers: 2340, sessions: 2741, conversions: 0,
+      tag: 'العاصمة الرياض (2,741 زيارة)',
+      notes: 'كثافة بحث عالية عبر حملة DEC Search خلال نوفمبر 2026',
+    },
+    dammam: {
+      physicalSales: 0, onlineSales: 0, sales: 0,
+      activeUsers: 1360, sessions: 1593, conversions: 0,
+      tag: 'المنطقة الشرقية — الدمام (1,593 زيارة)',
+      notes: 'حركة الزيارات الرسمية بتقرير سلة من الدمام خلال نوفمبر 2026',
+    },
+    madinah: {
+      physicalSales: 0, onlineSales: 0, sales: 0,
+      activeUsers: 690, sessions: 805, conversions: 0,
+      tag: 'المدينة المنورة (805 زيارة)',
+      notes: 'زيارات شهر نوفمبر 2026 الرسمية بتقرير سلة',
+    },
+    abha: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 390, sessions: 470, conversions: 0, tag: 'القطاع الجنوبي', notes: 'تغطية عسير وأبها' },
+    makkah: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 105, sessions: 130, conversions: 0, tag: 'مكة المكرمة', notes: 'زيارات سلة' },
+    tabuk: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 90, sessions: 110, conversions: 0, tag: 'تبوك', notes: 'زيارات سلة' },
+    hail: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 310, sessions: 390, conversions: 0, tag: 'حائل', notes: 'زيارات مجاورة للقصيم' },
+    jazan: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 270, sessions: 340, conversions: 0, tag: 'جازان', notes: 'زيارات تصفح' },
+    najran: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 215, sessions: 270, conversions: 0, tag: 'نجران', notes: 'زيارات تصفح' },
+    jouf: { physicalSales: 0, onlineSales: 0, sales: 0, activeUsers: 185, sessions: 230, conversions: 0, tag: 'الجوف', notes: 'زيارات عضوية' },
+  },
   'p-2026-10': {
     buraydah: {
       physicalSales: 645141.93,
@@ -740,11 +783,11 @@ function MapController({ targetCity, recenterTrigger }) {
 }
 
 export default function GeoPerformanceView({ geoData: propGeoData, periodId: propPeriodId }) {
-  const { periodId: ctxPeriodId } = useCurrentPeriod ? useCurrentPeriod() : { periodId: 'p-2026-10' };
-  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-10';
+  const { periodId: ctxPeriodId } = useCurrentPeriod ? useCurrentPeriod() : { periodId: 'p-2026-11' };
+  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-11';
 
   const citiesList = useMemo(() => {
-    const periodMetrics = CITY_METRICS_BY_PERIOD[currentPeriodId] || CITY_METRICS_BY_PERIOD['p-2026-10'];
+    const periodMetrics = CITY_METRICS_BY_PERIOD[currentPeriodId] || CITY_METRICS_BY_PERIOD['p-2026-11'];
     return SAUDI_CITIES_GEO.map((c) => {
       const m = periodMetrics[c.id] || {};
       const physicalSales = m.physicalSales !== undefined ? m.physicalSales : (c.physicalSales || 0);

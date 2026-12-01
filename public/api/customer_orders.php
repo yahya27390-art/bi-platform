@@ -26,6 +26,9 @@ if (in_array($origin, $allowedOrigins, true)) {
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Dora-API-Key');
 header('Content-Type: application/json; charset=UTF-8');
+header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+header('Expires: 0');
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     http_response_code(200);
@@ -105,7 +108,7 @@ if ($method === 'POST') {
 
     $action = $payload['action'] ?? 'save';
     $currentOrders = getStoredOrders($dataFile);
-    $now = date('Y-m-d H:i:s');
+    $now = gmdate('Y-m-d\TH:i:s\Z');
 
     if ($action === 'delete') {
         $id = $payload['id'] ?? null;
@@ -115,7 +118,7 @@ if ($method === 'POST') {
             exit;
         }
         $filtered = array_values(array_filter($currentOrders, function($o) use ($id) {
-            return ($o['id'] ?? '') !== $id;
+            return ($o['id'] ?? '') !== $id && ($o['orderNumber'] ?? '') !== $id;
         }));
         saveStoredOrders($dataFile, $filtered);
         echo json_encode(['success' => true, 'action' => 'deleted', 'id' => $id]);
@@ -132,10 +135,14 @@ if ($method === 'POST') {
         }
 
         $found = false;
+        // Priority 1: Match strictly by unique internal ID
         foreach ($currentOrders as $idx => $order) {
             if (($order['id'] ?? '') === $id) {
                 $currentOrders[$idx]['status'] = $newStatus;
                 $currentOrders[$idx]['updatedAt'] = $now;
+                if (!isset($currentOrders[$idx]['statusHistory']) || !is_array($currentOrders[$idx]['statusHistory'])) {
+                    $currentOrders[$idx]['statusHistory'] = [];
+                }
                 $currentOrders[$idx]['statusHistory'][] = [
                     'status' => $newStatus,
                     'time' => $now,
@@ -146,10 +153,39 @@ if ($method === 'POST') {
                 break;
             }
         }
+        // Priority 2: Fallback to orderNumber only if not matched by ID
+        if (!$found) {
+            $branch = $payload['branch'] ?? '';
+            foreach ($currentOrders as $idx => $order) {
+                if (($order['orderNumber'] ?? '') === $id) {
+                    if (empty($branch) || empty($order['branch']) || $order['branch'] === $branch) {
+                        $currentOrders[$idx]['status'] = $newStatus;
+                        $currentOrders[$idx]['updatedAt'] = $now;
+                        if (!isset($currentOrders[$idx]['statusHistory']) || !is_array($currentOrders[$idx]['statusHistory'])) {
+                            $currentOrders[$idx]['statusHistory'] = [];
+                        }
+                        $currentOrders[$idx]['statusHistory'][] = [
+                            'status' => $newStatus,
+                            'time' => $now,
+                            'by' => htmlspecialchars($payload['staffName'] ?? 'الموظف', ENT_QUOTES, 'UTF-8'),
+                            'note' => htmlspecialchars($payload['note'] ?? '', ENT_QUOTES, 'UTF-8')
+                        ];
+                        $found = true;
+                        break;
+                    }
+                }
+            }
+        }
 
         if ($found) {
             saveStoredOrders($dataFile, $currentOrders);
-            echo json_encode(['success' => true, 'action' => 'status_updated', 'id' => $id, 'status' => $newStatus]);
+            echo json_encode([
+                'success' => true, 
+                'action' => 'status_updated', 
+                'id' => $id, 
+                'status' => $newStatus,
+                'updatedAt' => $now
+            ], JSON_UNESCAPED_UNICODE);
             exit;
         } else {
             http_response_code(404);
@@ -164,7 +200,18 @@ if ($method === 'POST') {
         $order['id'] = 'ORD-' . date('Ymd') . '-' . substr(strval(round(microtime(true) * 1000)), -4);
     }
     if (empty($order['orderNumber'])) {
-        $order['orderNumber'] = 'SO-' . date('ym') . '-' . sprintf('%03d', count($currentOrders) + 1);
+        $prefix = 'SO-' . date('ym') . '-';
+        $maxNum = 0;
+        foreach ($currentOrders as $existing) {
+            $existingNum = $existing['orderNumber'] ?? '';
+            if (strpos($existingNum, $prefix) === 0) {
+                $suffix = intval(substr($existingNum, strlen($prefix)));
+                if ($suffix > $maxNum) {
+                    $maxNum = $suffix;
+                }
+            }
+        }
+        $order['orderNumber'] = $prefix . sprintf('%03d', $maxNum + 1);
     }
     if (empty($order['status'])) {
         $order['status'] = 'UNDER_ORDER';
@@ -175,15 +222,41 @@ if ($method === 'POST') {
     $order['updatedAt'] = $now;
 
     $foundIndex = -1;
-    foreach ($currentOrders as $idx => $existing) {
-        if (($existing['id'] ?? '') === $order['id']) {
-            $foundIndex = $idx;
-            break;
+    // Priority 1: Match strictly by unique internal ID first (prevents collisions between branches sharing orderNumber)
+    if (!empty($order['id'])) {
+        foreach ($currentOrders as $idx => $existing) {
+            if (($existing['id'] ?? '') === $order['id']) {
+                $foundIndex = $idx;
+                break;
+            }
+        }
+    }
+    // Priority 2: Fallback to orderNumber only if id is missing or not found, scoped to branch
+    if ($foundIndex === -1 && !empty($order['orderNumber'])) {
+        foreach ($currentOrders as $idx => $existing) {
+            if (($existing['orderNumber'] ?? '') === $order['orderNumber']) {
+                if (empty($order['branch']) || empty($existing['branch']) || $existing['branch'] === $order['branch']) {
+                    $foundIndex = $idx;
+                    break;
+                }
+            }
         }
     }
 
     if ($foundIndex >= 0) {
-        $currentOrders[$foundIndex] = array_merge($currentOrders[$foundIndex], $order);
+        $prev = $currentOrders[$foundIndex];
+        if (isset($order['status']) && $prev['status'] !== $order['status']) {
+            if (!isset($order['statusHistory']) || !is_array($order['statusHistory'])) {
+                $order['statusHistory'] = is_array($prev['statusHistory'] ?? null) ? $prev['statusHistory'] : [];
+            }
+            $order['statusHistory'][] = [
+                'status' => $order['status'],
+                'time' => $now,
+                'by' => htmlspecialchars($order['recordedByUser'] ?? 'المستخدم', ENT_QUOTES, 'UTF-8'),
+                'note' => htmlspecialchars($order['notes'] ?? '', ENT_QUOTES, 'UTF-8')
+            ];
+        }
+        $currentOrders[$foundIndex] = array_merge($prev, $order);
     } else {
         if (empty($order['createdAt'])) {
             $order['createdAt'] = $now;

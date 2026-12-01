@@ -5,6 +5,9 @@ import path from 'path';
 export default defineConfig({
   base: './',
   plugins: [react()],
+  optimizeDeps: {
+    exclude: ['vizzu'],
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

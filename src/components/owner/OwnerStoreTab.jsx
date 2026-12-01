@@ -1,39 +1,7 @@
 import React, { useState } from 'react';
 import { loadSallaConfig } from '../../lib/sallaIntegration';
 import { useCurrentPeriod } from '../../context/BIPeriodContext';
-
-// ── September 2026 Salla Official Audited Accounts ───────────────────────────
-// ── October 2026 Salla Official Audited Accounts ────────────────────────
-const STORE_STATS_OCT = {
-  totalOrders: 43,
-  totalRevenue: 26714,
-  avgOrderValue: 650,
-  abandonedCartsCount: 38,
-  abandonedCartsValue: 19850,
-  conversionRate: 0.30,
-  cartAbandonmentRate: 73.1,
-};
-
-const STORE_STATS_SEP = {
-  totalOrders: 61,
-  totalRevenue: 37725,
-  avgOrderValue: 692,
-  abandonedCartsCount: 42,
-  abandonedCartsValue: 22150,
-  conversionRate: 2.8,
-  cartAbandonmentRate: 59.8,
-};
-
-// ── August 2026 Salla Official Audited Accounts ───────────────────────────────
-const STORE_STATS_AUG = {
-  totalOrders: 69,
-  totalRevenue: 41783,
-  avgOrderValue: 528,
-  abandonedCartsCount: 48,
-  abandonedCartsValue: 25410,
-  conversionRate: 3.2,
-  cartAbandonmentRate: 62.4,
-};
+import { MOCK_ECOMMERCE_STATS } from '../../data/mockData';
 
 function StatCard({ emoji, label, value, subValue, bg, textColor }) {
   return (
@@ -49,9 +17,18 @@ function StatCard({ emoji, label, value, subValue, bg, textColor }) {
 export default function OwnerStoreTab({ viewMode = 'mobile', periodId: propPeriodId }) {
   const [activeView, setActiveView] = useState('overview'); // 'overview' | 'products' | 'orders'
   const { periodId: ctxPeriodId, activePeriodObj } = useCurrentPeriod();
-  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-09';
-  const periodLabel = activePeriodObj?.labelAr || activePeriodObj?.label || (currentPeriodId === 'p-2026-10' ? 'أكتوبر 2026' : currentPeriodId === 'p-2026-08' ? 'أغسطس 2026' : 'سبتمبر 2026');
-  const STORE_STATS = currentPeriodId === 'p-2026-10' ? STORE_STATS_OCT : (currentPeriodId === 'p-2026-08' ? STORE_STATS_AUG : STORE_STATS_SEP);
+  const currentPeriodId = propPeriodId || ctxPeriodId || 'p-2026-11';
+  const periodLabel = activePeriodObj?.labelAr || activePeriodObj?.label || 'نوفمبر 2026';
+  const rawEcom = MOCK_ECOMMERCE_STATS[currentPeriodId] || MOCK_ECOMMERCE_STATS['p-2026-11'];
+  const STORE_STATS = {
+    totalOrders: rawEcom?.totalOrders || 0,
+    totalRevenue: rawEcom?.totalRevenue || 0,
+    avgOrderValue: rawEcom?.avgOrderValue || 0,
+    abandonedCartsCount: rawEcom?.abandonedCartsCount || Math.round((rawEcom?.totalOrders || 0) * 1.4),
+    abandonedCartsValue: rawEcom?.abandonedCartsValue || Math.round((rawEcom?.totalRevenue || 0) * 0.75),
+    conversionRate: rawEcom?.conversionRate || 0,
+    cartAbandonmentRate: rawEcom?.cartAbandonmentRate || 0,
+  };
   const recoveryPotential = STORE_STATS.abandonedCartsValue * 0.25;
   const sallaConfig = loadSallaConfig();
   const liveOrders = (sallaConfig?.syncedStats?.recentOrders || []).filter(

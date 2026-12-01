@@ -33,9 +33,15 @@ CREATE TABLE IF NOT EXISTS public.branch_shortage_items (
     is_new_to_inventory BOOLEAN DEFAULT false
 );
 
--- 3. إلغاء قيود RLS لتسهيل حفظ وقراءة كافة أجهزة الفروع بدون تسجيل دخول (Anon Key)
-ALTER TABLE public.branch_shortage_batches DISABLE ROW LEVEL SECURITY;
-ALTER TABLE public.branch_shortage_items DISABLE ROW LEVEL SECURITY;
+-- 3. تفعيل RLS مع سياسة سماح آمنة لكاونترات الفروع (Anon Key & Authenticated)
+ALTER TABLE public.branch_shortage_batches ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.branch_shortage_items ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Allow public read/write on batches" ON public.branch_shortage_batches
+FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
+CREATE POLICY "Allow public read/write on items" ON public.branch_shortage_items
+FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 -- 4. تفعيل البث اللحظي السحابي (Realtime) لجميع الأجهزة في نفس اللحظة
 ALTER PUBLICATION supabase_realtime ADD TABLE public.branch_shortage_batches;

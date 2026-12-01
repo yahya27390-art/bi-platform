@@ -25,8 +25,8 @@ export default function Financials() {
             <h1 className="text-2xl font-black text-slate-900">الأداء المالي وحساب الأرباح والخسائر (P&L Intelligence)</h1>
             <p className="text-slate-500 text-sm mt-1">{currentPeriod?.labelAr || currentPeriod?.label} · تحليل تفصيلي للإيرادات، التكاليف، وهامش الربحية المعتمد</p>
           </div>
-          <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-2xl p-1 shadow-inner">
-            {periods?.slice(0, 3).map(p => (
+          <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-2xl p-1 shadow-inner">
+            {periods?.slice(0, 4).map(p => (
               <button key={p.id} onClick={() => setPeriodId(p.id)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${periodId === p.id ? 'bg-[#0F172A] text-white shadow-md' : 'text-slate-600 hover:text-slate-900'}`}>
                 {p.labelAr || p.label}

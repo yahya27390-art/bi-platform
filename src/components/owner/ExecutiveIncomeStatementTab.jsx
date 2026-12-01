@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
 import { formatSAR } from '@/lib/kpiEngine';
+import { MOCK_BRANCH_PERIOD_STATS, MOCK_ECOMMERCE_STATS } from '@/data/mockData';
 
 export default function ExecutiveIncomeStatementTab({
   mask,
@@ -9,11 +10,13 @@ export default function ExecutiveIncomeStatementTab({
   grossProfit,
   opexTotal,
   cogsTotal,
-  periodId = 'p-2026-09',
-  periodLabel = 'سبتمبر 2026'
+  periodId = 'p-2026-11',
+  periodLabel = 'نوفمبر 2026'
 }) {
-  const isOct = periodId === 'p-2026-10';
-  const isSep = periodId === 'p-2026-09';
+  const mainRev = MOCK_BRANCH_PERIOD_STATS['main']?.[periodId]?.revenue || 0;
+  const rawafRev = MOCK_BRANCH_PERIOD_STATS['al-rawaf']?.[periodId]?.revenue || 0;
+  const kiaRev = MOCK_BRANCH_PERIOD_STATS['kia']?.[periodId]?.revenue || 0;
+  const sallaRev = MOCK_ECOMMERCE_STATS[periodId]?.totalRevenue || 0;
   // P&L Waterfall Chart Option (Safe formatter & confined tooltip)
   const waterfallOption = {
     backgroundColor: 'transparent',
@@ -30,14 +33,14 @@ export default function ExecutiveIncomeStatementTab({
     grid: { left: 10, right: 10, bottom: 45, top: 35, containLabel: true },
     xAxis: {
       type: 'category',
-      data: ['الإيرادات', 'تكلفة البضاعة', 'مجمل الربح', 'المصاريف التشغيلية (OPEX)', 'صافي الربح'],
+      data: ['الإيرادات', 'التكلفة', 'مجمل الربح', 'OPEX', 'صافي الربح'],
       axisLabel: {
         fontFamily: 'Cairo',
-        fontSize: 10,
+        fontSize: 9,
         fontWeight: 'bold',
         color: '#334155',
         interval: 0,
-        rotate: 15,
+        rotate: 18,
       }
     },
     yAxis: {
@@ -116,21 +119,11 @@ export default function ExecutiveIncomeStatementTab({
         label: {
           show: false
         },
-        data: isOct ? [
-          { value: 274978.46, name: 'الفرع الرئيسي', itemStyle: { color: '#0F2744' } },
-          { value: 191174.79, name: 'فرع الرواف هيونداي', itemStyle: { color: '#0284C7' } },
-          { value: 178988.68, name: 'فرع كيا المعتمد', itemStyle: { color: '#F97316' } },
-          { value: 26713.62, name: 'متجر سلة أونلاين', itemStyle: { color: '#10B981' } }
-        ] : isSep ? [
-          { value: 317816.51, name: 'الفرع الرئيسي', itemStyle: { color: '#0F2744' } },
-          { value: 292288.13, name: 'فرع الرواف هيونداي', itemStyle: { color: '#0284C7' } },
-          { value: 241897.00, name: 'فرع كيا المعتمد', itemStyle: { color: '#F97316' } },
-          { value: 37725.08, name: 'متجر سلة أونلاين', itemStyle: { color: '#10B981' } }
-        ] : [
-          { value: 428885.49, name: 'الفرع الرئيسي', itemStyle: { color: '#0F2744' } },
-          { value: 291371.67, name: 'فرع الرواف هيونداي', itemStyle: { color: '#0284C7' } },
-          { value: 269265.00, name: 'فرع كيا المعتمد', itemStyle: { color: '#F97316' } },
-          { value: 41783.00, name: 'متجر سلة أونلاين', itemStyle: { color: '#10B981' } }
+        data: [
+          { value: mainRev, name: 'الفرع الرئيسي', itemStyle: { color: '#0F2744' } },
+          { value: rawafRev, name: 'فرع الرواف هيونداي', itemStyle: { color: '#0284C7' } },
+          { value: kiaRev, name: 'فرع كيا المعتمد', itemStyle: { color: '#F97316' } },
+          ...(sallaRev > 0 ? [{ value: sallaRev, name: 'متجر سلة أونلاين', itemStyle: { color: '#10B981' } }] : [])
         ]
       }
     ]
@@ -249,7 +242,7 @@ export default function ExecutiveIncomeStatementTab({
             Performance Overview and Structural Breakdown • أرقام حقيقية معتمدة لشهر {periodLabel}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="px-3 py-1 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-mono font-bold">
             مجمل الربح: {mask(formatSAR(grossProfit))} ({grossMarginPct}%)
           </span>
@@ -262,8 +255,8 @@ export default function ExecutiveIncomeStatementTab({
       {/* Row 1: Waterfall + Revenue Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Waterfall Chart (7 Cols) */}
-        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
             <div>
               <h3 className="text-sm font-black text-[#0F2744]">
                 مخطط الشلال المالي (P&L Waterfall)
@@ -293,7 +286,10 @@ export default function ExecutiveIncomeStatementTab({
             <ReactECharts option={donutOption} style={{ height: '100%', width: '100%' }} />
           </div>
           <div className="text-[11px] text-slate-600 text-center border-t border-slate-100 pt-2.5 font-bold">
-            {isSep ? 'الفرع الرئيسي يتصدر بنسبة 35.7% يليه فرع الرواف بنسبة 32.9%' : 'الفرع الرئيسي يتصدر بنسبة 43.3% من المبيعات'}
+            {(() => {
+              const total = mainRev + rawafRev + kiaRev || 1;
+              return `الفرع الرئيسي يتصدر بنسبة ${((mainRev / total) * 100).toFixed(1)}% يليه فرع الرواف بنسبة ${((rawafRev / total) * 100).toFixed(1)}%`;
+            })()}
           </div>
         </div>
       </div>

@@ -4,6 +4,179 @@ import { RefreshCw, CheckCircle2, AlertCircle, ShieldCheck, Zap, Radio } from 'l
 import { loadMetaConfig, validateTokenAndPermissions, formatMetaForAgentPrompt } from '@/lib/metaIntegration';
 
 // ─── Real September 2026 Advertising Data (Official Audited Proofs) ─────────────
+// ── Real November 2026 Advertising Data (Official Audited Proofs) ───────
+const PLATFORMS_NOV = [
+  {
+    key: 'google',
+    name: 'Google Ads',
+    nameAr: 'جوجل (بحث + خرائط الفروع)',
+    emoji: '🔍',
+    color: '#34A853',
+    bg: 'from-green-600 to-green-800',
+    cardBg: '#F0FDF4',
+    borderColor: '#BBF7D0',
+    spend: 4342.97,
+    primaryMetricLabel: 'الإحالات الناجحة (خرائط وبحث)',
+    primaryMetricValue: '1,593',
+    primaryMetricSub: 'نقرات: 8,564 | CTR: 7.82% | متوسط CPC: 0.51 ر.س',
+    roas: 2.41,
+    roasLabel: '×2.41 ROAS',
+    roasColor: '#15803D',
+    stats: [
+      { label: 'مرات الظهور', value: '109,533' },
+      { label: 'النقرات', value: '8,564' },
+      { label: 'الإحالات الناجحة', value: '1,593' },
+      { label: 'متوسط تكلفة النقرة', value: '0.51 ر.س' },
+      { label: 'تكلفة الإحالة', value: '2.73 ر.س' },
+      { label: 'نسبة النقر للبحث CTR', value: '16.34%' },
+    ],
+    campaigns: [
+      {
+        name: 'DEC Search Campaign (بحث)',
+        status: 'ACTIVE',
+        spend: 1869.98,
+        kpi: '4,079 نقرة',
+        cpa: '0.46 ر.س/نقرة',
+        reach: '24,959 ظهور',
+        roas: 'بحث',
+        badge: 'أعلى نقرات',
+        badgeColor: '#15803D',
+      },
+      {
+        name: 'خرائط Google الرئيسي',
+        status: 'ACTIVE',
+        spend: 1058.09,
+        kpi: '738 إحالة',
+        cpa: '1.43 ر.س',
+        reach: '27,100 ظهور',
+        roas: 'محلي',
+        badge: 'الأعلى إحالات',
+        badgeColor: '#0284C7',
+      },
+      {
+        name: 'خرائط Google كيا',
+        status: 'ACTIVE',
+        spend: 826.68,
+        kpi: '526 إحالة',
+        cpa: '1.57 ر.س',
+        reach: '41,645 ظهور',
+        roas: 'محلي',
+        badge: 'ممتاز',
+        badgeColor: '#0369A1',
+      },
+      {
+        name: 'خرائط Google هيونداي (الرواف)',
+        status: 'ACTIVE',
+        spend: 588.21,
+        kpi: '320 إحالة',
+        cpa: '1.84 ر.س',
+        reach: '15,829 ظهور',
+        roas: 'محلي',
+        badge: 'جيد',
+        badgeColor: '#D97706',
+      },
+    ],
+  },
+  {
+    key: 'meta',
+    name: 'Meta Ads',
+    nameAr: 'ميتا (فيسبوك وإنستغرام)',
+    emoji: '📱',
+    color: '#1877F2',
+    bg: 'from-blue-600 to-blue-800',
+    cardBg: '#EFF6FF',
+    borderColor: '#BFDBFE',
+    spend: 3054.29,
+    primaryMetricLabel: 'محادثات واتساب الجديدة',
+    primaryMetricValue: '1,336',
+    primaryMetricSub: 'تكلفة المحادثة: 2.07 ر.س | وصول: 189,770',
+    roas: 30.12,
+    roasLabel: '×30.12 ROAS',
+    roasColor: '#1D4ED8',
+    stats: [
+      { label: 'الوصول (Reach)', value: '189,770' },
+      { label: 'مرات الظهور', value: '616,037' },
+      { label: 'محادثات واتساب', value: '1,336' },
+      { label: 'تكلفة المحادثة', value: '2.07 ر.س' },
+      { label: 'وصول حملة الوعي', value: '35,257' },
+      { label: 'التكرار Frequency', value: '3.25×' },
+    ],
+    campaigns: [
+      {
+        name: 'حملة تفاعل واتساب 14/4/2026',
+        status: 'ACTIVE',
+        spend: 2765.22,
+        kpi: '1,336 محادثة',
+        cpa: '2.07 ر.س',
+        reach: '157,022 وصول',
+        roas: 'واتساب',
+        badge: 'الأفضل أداءً',
+        badgeColor: '#1D4ED8',
+      },
+      {
+        name: 'حملة وعي لبريدة',
+        status: 'ACTIVE',
+        spend: 289.07,
+        kpi: '35,257 وصول',
+        cpa: '8.20/1K',
+        reach: '185,376 ظهور',
+        roas: 'وعي',
+        badge: 'انتشار',
+        badgeColor: '#0284C7',
+      },
+    ],
+  },
+  {
+    key: 'tiktok',
+    name: 'TikTok Ads',
+    nameAr: 'تيك توك',
+    emoji: '🎵',
+    color: '#7C3AED',
+    bg: 'from-purple-600 to-purple-800',
+    cardBg: '#F5F3FF',
+    borderColor: '#DDD6FE',
+    spend: 1754.57,
+    primaryMetricLabel: 'النقرات للوجهة والمتجر',
+    primaryMetricValue: '10,597',
+    primaryMetricSub: 'ظهور: 827,543 | وصول: 129,629 | CPC: 0.17 ر.س',
+    roas: 8.26,
+    roasLabel: '×8.26 ROAS',
+    roasColor: '#6D28D9',
+    stats: [
+      { label: 'مرات الظهور', value: '827,543' },
+      { label: 'الوصول (Reach)', value: '129,629' },
+      { label: 'النقرات (الوجهة)', value: '10,597' },
+      { label: 'مشاهدات الفيديو', value: '83,344' },
+      { label: 'تكلفة النقرة CPC', value: '0.17 ر.س' },
+      { label: 'CPM الألف ظهور', value: '2.12 ر.س' },
+    ],
+    campaigns: [
+      {
+        name: 'Traffic22/7/2026',
+        status: 'ACTIVE',
+        spend: 1574.89,
+        kpi: '10,597 نقرة',
+        cpa: '0.15 ر.س',
+        reach: '786,789 ظهور',
+        roas: 'زيارات',
+        badge: 'ترافيك عالي',
+        badgeColor: '#7C3AED',
+      },
+      {
+        name: 'Community الوعي 10/8/2026',
+        status: 'ACTIVE',
+        spend: 179.68,
+        kpi: '40,754 ظهور',
+        cpa: '4.41 CPM',
+        reach: '40,754 ظهور',
+        roas: 'وعي',
+        badge: 'تفاعل',
+        badgeColor: '#0284C7',
+      },
+    ],
+  },
+];
+
 // ── Real October 2026 Advertising Data (Official Audited Proofs) ────────
 const PLATFORMS_OCT = [
   {
@@ -563,11 +736,11 @@ function SpendBar({ platform, totalSpend }) {
   );
 }
 
-export default function OwnerCampaignTab({ viewMode = 'mobile', periodId = 'p-2026-09' }) {
-  const isAudited = periodId === 'p-2026-10' || periodId === 'p-2026-08' || periodId === 'p-2026-09';
+export default function OwnerCampaignTab({ viewMode = 'mobile', periodId = 'p-2026-11' }) {
+  const isAudited = ['p-2026-11', 'p-2026-10', 'p-2026-09', 'p-2026-08'].includes(periodId);
   const isAuditedAugust = periodId === 'p-2026-08';
-  const periodLabel = periodId === 'p-2026-10' ? 'أكتوبر 2026' : (periodId === 'p-2026-08' ? 'أغسطس 2026' : (periodId === 'p-2026-09' ? 'سبتمبر 2026' : 'الشهر الحالي'));
-  const platforms = periodId === 'p-2026-10' ? PLATFORMS_OCT : (periodId === 'p-2026-09' ? PLATFORMS_SEP : (periodId === 'p-2026-08' ? PLATFORMS_AUG : PLATFORMS_LIVE));
+  const periodLabel = periodId === 'p-2026-11' ? 'نوفمبر 2026' : (periodId === 'p-2026-10' ? 'أكتوبر 2026' : (periodId === 'p-2026-08' ? 'أغسطس 2026' : (periodId === 'p-2026-09' ? 'سبتمبر 2026' : 'الشهر الحالي')));
+  const platforms = periodId === 'p-2026-11' ? PLATFORMS_NOV : (periodId === 'p-2026-10' ? PLATFORMS_OCT : (periodId === 'p-2026-09' ? PLATFORMS_SEP : (periodId === 'p-2026-08' ? PLATFORMS_AUG : PLATFORMS_LIVE)));
 
   const [activePlatform, setActivePlatform] = useState('meta');
   const [metaSyncing, setMetaSyncing] = useState(false);

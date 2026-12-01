@@ -3,6 +3,7 @@ import { Menu, ChevronDown, RefreshCw, Bell, User, LogOut, ShieldCheck, Upload, 
 import { useBIAuth } from '@/auth/BIAuthContext';
 import { usePeriods } from '../../hooks/useBIData';
 import { useCurrentPeriod } from '../../context/BIPeriodContext';
+import { useBITheme, BI_THEMES } from '../../context/BIThemeContext';
 import { cn } from '@/lib/utils';
 import { useNavigate } from 'react-router-dom';
 import doraLogo from '@/assets/dora_logo.png';
@@ -10,6 +11,7 @@ import doraLogo from '@/assets/dora_logo.png';
 export default function BITopBar({ onOpenMobileSidebar, periodId: propPeriodId, onPeriodChange }) {
   const { user, roleLabel, logout } = useBIAuth();
   const { periodId: globalPeriodId, setPeriodId: setGlobalPeriodId } = useCurrentPeriod();
+  const { themeId, theme, setThemeId } = useBITheme();
   const effectivePeriodId = propPeriodId || globalPeriodId;
   const { data: periods } = usePeriods();
   const [open, setOpen] = useState(false);
@@ -19,26 +21,42 @@ export default function BITopBar({ onOpenMobileSidebar, periodId: propPeriodId, 
   const currentPeriod = periods?.find(p => p.id === effectivePeriodId) || periods?.find(p => p.id === 'p-2026-10') || periods?.[0];
 
   return (
-    <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4 shadow-sm">
+    <header className={`sticky top-0 z-20 border-b px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4 transition-[background-color,border-color,color] duration-300 ${theme.topBarClass}`}>
       <div className="flex items-center gap-3">
         {/* Mobile menu */}
         <button
-          className="lg:hidden text-slate-600 hover:text-[#0F172A]"
+          className={`lg:hidden ${theme.mutedText}`}
           onClick={onOpenMobileSidebar}
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        {/* Brand Logo & Name (No frame, pure transparent logo) */}
+        {/* Brand Logo & Name */}
         <div className="flex items-center gap-2">
           <img
             src={doraLogo}
             alt="درة السيارة"
-            className="h-8 sm:h-9 w-auto object-contain drop-shadow-xs"
+            className="h-8 sm:h-9 w-auto object-contain"
           />
-          <span className="text-sm font-black text-[#0F172A] tracking-tight hidden sm:inline font-sans">
+          <span className="text-sm font-black tracking-tight hidden sm:inline font-sans">
             درة السيارة
           </span>
+        </div>
+
+        {/* 4-Mode Atmosphere Switcher */}
+        <div className={`hidden xl:inline-flex items-center border p-0.5 mr-2 ${theme.subSurfaceClass}`}>
+          {Object.values(BI_THEMES).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setThemeId(t.id)}
+              className={`px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                themeId === t.id ? theme.activeTabBg : theme.inactiveTabText
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useBIAuth } from '@/auth/BIAuthContext';
@@ -9,34 +10,35 @@ import {
 import doraLogo from '@/assets/dora_logo.png';
 
 const NAV_ITEMS = [
-  { label: 'نظرة عامة', icon: LayoutDashboard, path: '/', exact: true },
-  { 
-    label: 'خزنة المالك التنفيذية (C-Suite)', 
-    icon: Crown, 
-    path: '/owner', 
-    isOwnerVault: true 
+  // Group 1: Executive Command (Consolidated BI Cockpit + C-Suite Vault)
+  { label: 'نظرة عامة (الشاملة)', icon: LayoutDashboard, path: '/', exact: true, altPaths: ['/overview', '/financials', '/targets', '/branches', '/media', '/ecommerce'], group: 'exec' },
+  {
+    label: 'خزنة المالك التنفيذية (C-Suite)',
+    icon: Crown,
+    path: '/owner',
+    isOwnerVault: true,
+    group: 'exec'
   },
-  { label: 'الحملات الإعلانية', icon: TrendingUp, path: '/media' },
-  { 
-    label: 'مختبر الحملات والذكاء الاصطناعي', 
-    icon: Sparkles, 
-    path: '/campaign-lab', 
+
+  // Group 2: Inventory, Suppliers & Orders
+  { label: 'البحث وتوفر الفروع', icon: Search, path: '/inventory/search', isInventory: true, altPaths: ['/inventory', '/products'], group: 'ops', dividerBefore: true },
+  { label: 'نواقص طلبات الفروع', icon: ClipboardList, path: '/inventory/branch-shortages', isInventory: true, group: 'ops' },
+  { label: 'مقارنة أسعار الموردين', icon: Scale, path: '/inventory/supplier-comparison', isInventory: true, group: 'ops' },
+  { label: 'مطابقة كشوف الموردين', icon: FileSpreadsheet, path: '/reconciliation/', isExternal: true, isInventory: true, group: 'ops' },
+  { label: 'تقارير المخزون التخصصية', icon: FileSpreadsheet, path: '/inventory/reports', isInventory: true, group: 'ops' },
+  { label: 'عروض أسعار الشركات B2B', icon: FileText, path: '/corporate-quotes', isInventory: true, altPaths: ['/quotes'], group: 'ops' },
+  { label: 'إدارة طلبات العملاء الخاصة', icon: PackageCheck, path: '/customer-orders', isInventory: true, altPaths: ['/orders'], group: 'ops' },
+
+  // Group 3: Import & AI Tools
+  { label: 'استيراد البيانات', icon: Upload, path: '/import', group: 'tools', dividerBefore: true },
+  {
+    label: 'مختبر الحملات والذكاء الاصطناعي',
+    icon: Sparkles,
+    path: '/campaign-lab',
     privateOnly: true,
     highlight: true,
+    group: 'tools'
   },
-  { label: 'المتجر الإلكتروني', icon: ShoppingCart, path: '/ecommerce' },
-  { label: 'الفروع الميدانية', icon: MapPin, path: '/branches' },
-  { label: 'البحث وتوفر الفروع', icon: Search, path: '/inventory/search', isInventory: true, altPaths: ['/inventory', '/products'] },
-  { label: 'تقارير المخزون التخصصية', icon: FileSpreadsheet, path: '/inventory/reports', isInventory: true },
-  { label: 'مقارنة أسعار الموردين', icon: Scale, path: '/inventory/supplier-comparison', isInventory: true },
-  { label: 'نواقص طلبات الفروع', icon: ClipboardList, path: '/inventory/branch-shortages', isInventory: true },
-  { label: 'مطابقة كشوف الموردين', icon: FileSpreadsheet, path: '/reconciliation/', isExternal: true, isInventory: true },
-  { label: 'طلبية وافتتاح فرع جديد', icon: Store, path: '/inventory/new-branch', isInventory: true, altPaths: ['/new-branch'] },
-  { label: 'عروض أسعار الشركات B2B', icon: FileText, path: '/corporate-quotes', isInventory: true, altPaths: ['/quotes'] },
-  { label: 'إدارة طلبات العملاء الخاصة', icon: PackageCheck, path: '/customer-orders', isInventory: true, altPaths: ['/orders'] },
-  { label: 'المالية', icon: DollarSign, path: '/financials' },
-  { label: 'الأهداف', icon: Target, path: '/targets' },
-  { label: 'استيراد البيانات', icon: Upload, path: '/import' },
 ];
 
 export default function BISidebar({ mobileOpen, onCloseMobile }) {
@@ -103,9 +105,10 @@ export default function BISidebar({ mobileOpen, onCloseMobile }) {
             : { to: item.path, onClick: onCloseMobile };
 
           return (
-            <Component
-              key={item.path}
-              {...linkProps}
+            <React.Fragment key={item.path}>
+              {item.dividerBefore && <div className="w-7 h-px bg-slate-800/90 my-1 shrink-0" />}
+              <Component
+                {...linkProps}
               className={cn(
                 'w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 group relative',
                 active
@@ -150,6 +153,7 @@ export default function BISidebar({ mobileOpen, onCloseMobile }) {
                 <span className="absolute left-full top-1/2 -translate-y-1/2 -ml-1 border-4 border-transparent border-l-[#0F172A]" />
               </div>
             </Component>
+            </React.Fragment>
           );
         })}
       </nav>
