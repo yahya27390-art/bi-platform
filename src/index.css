@@ -368,7 +368,7 @@ button {
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is(.text-amber-900, .text-amber-800, .text-amber-700) {
+    :is(.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700, [class*="text-amber-9"]) {
     color: #FCD34D !important;
   }
 

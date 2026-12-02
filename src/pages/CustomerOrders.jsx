@@ -963,28 +963,28 @@ export default function CustomerOrders() {
 
       {/* ── 48h Overdue Action Required Notification Banner ── */}
       {stats.overdue48h > 0 && (
-        <div className="bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-amber-500/15 border border-amber-400/50 rounded-3xl p-4 sm:p-5 text-amber-950 shadow-md flex items-center justify-between gap-4 flex-wrap no-print animate-fade-in">
+        <div className="bg-gradient-to-r from-amber-950/85 via-orange-950/75 to-amber-950/85 border border-amber-400/50 rounded-3xl p-4 sm:p-5 text-amber-50 shadow-xl flex items-center justify-between gap-4 flex-wrap no-print animate-fade-in">
           <div className="flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/25 border border-amber-400/60 flex items-center justify-center shrink-0 text-xl text-amber-800 shadow-xs">
-              <Clock className="w-5 h-5 text-amber-600 animate-spin" />
+            <div className="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-400/50 flex items-center justify-center shrink-0 text-xl text-amber-300 shadow-xs">
+              <Clock className="w-5 h-5 text-amber-300 animate-spin" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="font-black text-sm sm:text-base text-amber-950">
+                <h3 className="font-black text-sm sm:text-base text-white">
                   تنبيه متابعة: يوجد ({stats.overdue48h}) طلب عادي مر عليه أكثر من 48 ساعة دون تغيير الحالة
                 </h3>
-                <span className="text-[11px] bg-amber-200 text-amber-950 border border-amber-400/60 px-2.5 py-0.5 rounded-full font-bold">
+                <span className="text-[11px] bg-amber-400/20 text-amber-200 border border-amber-400/50 px-2.5 py-0.5 rounded-full font-bold">
                   بانتظار طلبها من المورد
                 </span>
               </div>
-              <p className="text-xs text-amber-900/90 mt-1">
+              <p className="text-xs text-amber-100/90 mt-1">
                 تنبيه للموظف: يُرجى التواصل مع المورد المعتمد وتحديث حالة الطلب إلى (تم الطلب) لضمان عدم نسيان طلبات العملاء وسرعة التسليم.
               </p>
             </div>
           </div>
           <button
             onClick={() => setStatusFilter(statusFilter === 'OVERDUE_48H' ? 'ALL' : 'OVERDUE_48H')}
-            className="px-4 py-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-black shadow-sm transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
+            className="px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow-sm transition-all cursor-pointer flex items-center gap-1.5 active:scale-95"
           >
             <span>{statusFilter === 'OVERDUE_48H' ? 'إلغاء التصفية' : 'عرض الطلبات المتأخرة فقط'}</span>
           </button>
@@ -1392,7 +1392,8 @@ export default function CustomerOrders() {
                             <div key={it.id || idx} className="text-[11px] flex items-center gap-1.5 flex-wrap">
                               <span className="font-semibold text-slate-900">• {it.name}</span>
                               <span className="text-[10px] text-slate-500">×{it.qty || 1}</span>
-                              <span className="text-[9px] bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.2 rounded font-bold">
+                              <span className="inline-flex items-center gap-1 text-[9px] bg-amber-950/75 text-amber-200 border border-amber-400/50 px-2 py-0.5 rounded-full font-bold shadow-[0_0_10px_rgba(251,191,36,0.18)] shrink-0">
+                                <Building2 className="w-2.5 h-2.5 text-amber-300 shrink-0" />
                                 {it.supplierName || 'مورد عام'}
                               </span>
                             </div>
@@ -1598,7 +1599,8 @@ export default function CustomerOrders() {
                         <span className="truncate text-slate-800" title={it.name}>
                           • {it.name}
                         </span>
-                        <span className="text-[9px] bg-amber-100 text-amber-900 px-1.5 py-0.2 rounded font-bold shrink-0">
+                        <span className="inline-flex items-center gap-1 text-[9px] bg-amber-950/75 text-amber-200 border border-amber-400/50 px-2 py-0.5 rounded-full font-bold shadow-[0_0_10px_rgba(251,191,36,0.18)] shrink-0">
+                          <Building2 className="w-2.5 h-2.5 text-amber-300 shrink-0" />
                           {it.supplierName || 'مورد عام'}
                         </span>
                       </div>
@@ -2533,7 +2535,8 @@ export default function CustomerOrders() {
                           </div>
 
                           <div className="flex items-center gap-2.5">
-                            <span className="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded-md font-bold">
+                            <span className="inline-flex items-center gap-1 text-[10px] bg-amber-950/75 text-amber-200 border border-amber-400/50 px-2 py-0.5 rounded-full font-bold shadow-[0_0_10px_rgba(251,191,36,0.18)] shrink-0">
+                              <Building2 className="w-2.5 h-2.5 text-amber-300 shrink-0" />
                               {it.supplierName}
                             </span>
                             <span className="font-mono font-bold text-slate-900">
