@@ -60,7 +60,7 @@ export default function BITopBar({ onOpenMobileSidebar, periodId: propPeriodId, 
 
   return (
     <>
-      <div className="sticky top-2.5 z-20 px-3 sm:px-6 lg:px-8 lg:mr-[92px] lg:w-[calc(100%-92px)]">
+      <div className="sticky top-2.5 z-40 px-3 sm:px-6 lg:px-8 lg:mr-[92px] lg:w-[calc(100%-92px)]">
         <header
           className={`rounded-2xl border px-3 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-3 transition-[background-color,border-color,color] duration-300 ${theme.topBarClass}`}
         >
@@ -94,7 +94,13 @@ export default function BITopBar({ onOpenMobileSidebar, periodId: propPeriodId, 
                 </button>
 
                 {open && (
-                  <div className={`absolute top-full mt-2 right-0 w-56 rounded-2xl border shadow-2xl overflow-hidden z-50 p-1.5 ${theme.surfaceClass}`}>
+                  <div
+                    className={`bi-sidebar-active-pill absolute top-full mt-2 right-0 w-56 rounded-2xl border shadow-2xl overflow-hidden z-50 p-1.5 backdrop-blur-2xl ${
+                      theme.isDark
+                        ? 'bg-[#11131C]/95 border-white/15 text-white'
+                        : 'bg-white/95 border-slate-200 text-[#0F172A]'
+                    }`}
+                  >
                     {periods.map((p) => (
                       <button
                         key={p.id}
@@ -216,7 +222,13 @@ export default function BITopBar({ onOpenMobileSidebar, periodId: propPeriodId, 
               </button>
 
               {userMenuOpen && (
-                <div className={`absolute top-full mt-2 left-0 w-72 rounded-2xl border shadow-2xl p-3 space-y-2 z-50 text-right ${theme.surfaceClass}`}>
+                <div
+                  className={`bi-sidebar-active-pill absolute top-full mt-2 left-0 w-72 rounded-2xl border shadow-2xl p-3 space-y-2 z-50 text-right backdrop-blur-2xl ${
+                    theme.isDark
+                      ? 'bg-[#11131C]/95 border-white/15 text-white'
+                      : 'bg-white/95 border-slate-200 text-[#0F172A]'
+                  }`}
+                >
                   <div className={`px-2 pt-1 border-b pb-2 ${theme.dividerClass}`}>
                     <div className="text-sm font-bold">{user?.name}</div>
                     <div className={`text-xs ${theme.faintText}`}>{user?.email}</div>

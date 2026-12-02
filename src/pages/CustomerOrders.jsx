@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
   PackageCheck,
@@ -690,20 +691,29 @@ export default function CustomerOrders() {
       {/* ── Print Styles ── */}
       <style>{`
         @media print {
-          body * {
-            visibility: hidden !important;
+          #root {
+            display: none !important;
           }
-          #print-receipt-section, #print-receipt-section * {
-            visibility: visible !important;
+          html, body {
+            background: #ffffff !important;
+            color: #000000 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
           }
           #print-receipt-section {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            display: block !important;
+            position: static !important;
             width: 100% !important;
             margin: 0 !important;
             padding: 10mm !important;
             background: #ffffff !important;
+            color: #000000 !important;
+            visibility: visible !important;
+          }
+          #print-receipt-section * {
+            visibility: visible !important;
             color: #000000 !important;
           }
           .no-print {
@@ -2631,10 +2641,10 @@ export default function CustomerOrders() {
       )}
 
       {/* ───────────────────────────────────────────────────────────── */}
-      {/* ── PRINT RECEIPT TEMPLATE (Hidden on screen, visible on print) ── */}
+      {/* ── PRINT RECEIPT TEMPLATE (Portal to body for clean A4 print) ── */}
       {/* ───────────────────────────────────────────────────────────── */}
-      {printOrder && (
-        <div id="print-receipt-section" className="hidden print:block font-sans text-black">
+      {printOrder && typeof document !== 'undefined' && createPortal(
+        <div id="print-receipt-section" dir="rtl" className="hidden print:block font-sans text-black bg-white">
           <div className="border-b-2 border-black pb-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <img src={doraLogo} alt="درة السيارة" className="h-16 w-auto" />
@@ -2724,7 +2734,8 @@ export default function CustomerOrders() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
