@@ -240,6 +240,16 @@ export function sanitizeCsvCell(val) {
 }
 
 /**
+ * Safe Excel Cell Formatter (Prevent Formula Injection while preserving numbers)
+ */
+export function sanitizeExcelCell(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number') return val;
+  const str = String(val);
+  return /^[=+\-@\t\r]/.test(str.trimStart()) ? `'${str}` : str;
+}
+
+/**
  * Generic Safe CSV Exporter
  */
 export function exportToCsv(filename, headers, rows) {

@@ -449,11 +449,9 @@ export default function PrivateCampaignLab() {
       const saved = localStorage.getItem('dora_ai_agent_config');
       if (saved) {
         const parsed = JSON.parse(saved);
-        // Automatically upgrade if it was the old revoked key or empty
-        if (!parsed.apiKey || parsed.apiKey.includes('AIzaSyA9qOLWzie8GC4SmpD') || parsed.apiKey.length < 15) {
-          parsed.apiKey = OFFICIAL_GEMINI_KEY;
-          parsed.provider = 'gemini';
-          parsed.model = 'gemini-flash-lite-latest';
+        // Strip any legacy hardcoded/revoked key without persisting env keys to localStorage
+        if (parsed.apiKey && parsed.apiKey.includes('AIzaSyA9qOLWzie8GC4SmpD')) {
+          parsed.apiKey = '';
           localStorage.setItem('dora_ai_agent_config', JSON.stringify(parsed));
         }
         // Upgrade busy model to flash-lite-latest for 100% stability

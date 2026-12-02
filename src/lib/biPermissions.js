@@ -170,7 +170,7 @@ export const BI_PERMISSIONS = {
 };
 
 export function normalizeRole(role) {
-  if (!role) return BI_ROLES.OWNER;
+  if (!role) return BI_ROLES.VIEWER;
   const upper = String(role).toUpperCase();
   if (upper === 'OWNER' || upper === 'BI_OWNER') return BI_ROLES.OWNER;
   if (upper === 'ADMIN' || upper === 'BI_ADMIN') return BI_ROLES.ADMIN;

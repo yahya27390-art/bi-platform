@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ClipboardList,
@@ -453,6 +454,34 @@ export default function BranchShortages() {
 
   return (
     <div className="font-sans select-none pb-20" dir="rtl">
+      <style>{`
+        @media print {
+          @page {
+            size: A4 portrait;
+            margin: 10mm;
+          }
+          body:has(#branch-shortages-print-portal) #root {
+            display: none !important;
+          }
+          html, body {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+            height: auto !important;
+          }
+          #branch-shortages-print-portal {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+          }
+        }
+      `}</style>
       {/* ─── SCREEN UI: HIDDEN WHEN PRINTING ─── */}
       <div className="space-y-6 print:hidden">
         {/* ─── 0. TOP NAVIGATION MODULE TABS (البحث • التقارير • مقارنة الموردين • نواقص الفروع) ─── */}
@@ -1542,8 +1571,10 @@ export default function BranchShortages() {
         )}
       </div>
 
-      {/* ─── OFFICIAL PRINTABLE DOCUMENT (A4 EXECUTIVE DESIGN) ─── */}
-      <div className="hidden print:block p-8 bg-white text-slate-950 font-sans" dir="rtl">
+      {/* ─── OFFICIAL PRINTABLE DOCUMENT (A4 EXECUTIVE DESIGN VIA PORTAL) ─── */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div id="branch-shortages-print-portal" className="hidden print:block p-6 bg-white text-slate-950 font-sans" dir="rtl">
         {/* Official Letterhead */}
         <div className="border-b-2 border-slate-900 pb-5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -1638,7 +1669,9 @@ export default function BranchShortages() {
             </div>
           </div>
         </div>
-      </div>
+      </div>,
+          document.body
+        )}
     </div>
   );
 }

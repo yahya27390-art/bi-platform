@@ -303,32 +303,32 @@ button {
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="bg-slate-50"], [class*="bg-slate-100"], [class*="bg-gray-50"], [class*="bg-gray-100"], .bg-\[\#F8FAFC\], .bg-\[\#FAFAFA\]) {
+    :is(.bg-slate-50, [class*="bg-slate-50/"], [class*="bg-slate-100"], .bg-gray-50, [class*="bg-gray-50/"], [class*="bg-gray-100"], .bg-\[\#F8FAFC\], .bg-\[\#FAFAFA\]) {
     background-color: rgba(255, 255, 255, 0.04) !important;
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="bg-emerald-50"], .bg-emerald-100) {
+    :is(.bg-emerald-50, [class*="bg-emerald-50/"], .bg-emerald-100) {
     background-color: rgba(16, 185, 129, 0.13) !important;
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="bg-blue-50"], .bg-blue-100, [class*="bg-sky-50"], [class*="bg-indigo-50"], [class*="bg-purple-50"], [class*="bg-violet-50"]) {
+    :is(.bg-blue-50, [class*="bg-blue-50/"], .bg-blue-100, .bg-sky-50, [class*="bg-sky-50/"], .bg-indigo-50, [class*="bg-indigo-50/"], .bg-purple-50, [class*="bg-purple-50/"], .bg-violet-50, [class*="bg-violet-50/"]) {
     background-color: rgba(99, 102, 241, 0.13) !important;
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="bg-amber-50"], [class*="bg-yellow-50"], [class*="bg-orange-50"]) {
+    :is(.bg-amber-50, [class*="bg-amber-50/"], .bg-yellow-50, [class*="bg-yellow-50/"], .bg-orange-50, [class*="bg-orange-50/"]) {
     background-color: rgba(245, 158, 11, 0.13) !important;
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="bg-rose-50"], .bg-rose-100, [class*="bg-red-50"], .bg-red-100) {
+    :is(.bg-rose-50, [class*="bg-rose-50/"], .bg-rose-100, .bg-red-50, [class*="bg-red-50/"], .bg-red-100) {
     background-color: rgba(244, 63, 94, 0.14) !important;
   }
 
   :is([data-bi-theme="night"], [data-bi-theme="hero"], [data-bi-theme="glass"]):not(:has(.owner-ios-ui))
-    :is([class*="hover:bg-slate-50"], [class*="hover:bg-slate-100"], [class*="hover:bg-slate-200"], [class*="hover:bg-gray-50"], [class*="hover:bg-white"], [class*="hover:bg-blue-50"], [class*="hover:bg-emerald-50"], [class*="hover:bg-amber-50"]):hover {
+    :is(.hover\:bg-slate-50, [class*="hover:bg-slate-50/"], [class*="hover:bg-slate-100"], [class*="hover:bg-slate-200"], .hover\:bg-gray-50, [class*="hover:bg-gray-50/"], [class*="hover:bg-white"], .hover\:bg-blue-50, [class*="hover:bg-blue-50/"], .hover\:bg-emerald-50, [class*="hover:bg-emerald-50/"], .hover\:bg-amber-50, [class*="hover:bg-amber-50/"]):hover {
     background-color: rgba(255, 255, 255, 0.08) !important;
   }
 

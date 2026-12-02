@@ -8,6 +8,7 @@
 // ============================================================
 
 import { REAL_ALL_PARTS } from '../data/realInventoryData.js';
+import { sanitizeExcelCell } from './inventoryIntelligence.js';
 import husounData from '../data/husounQuotationData.json';
 import badrAlWadiData from '../data/badrAlWadiQuotationData.json';
 import miskData from '../data/miskQuotationData.json';
@@ -1008,11 +1009,11 @@ export async function parseUploadedQuotationFile(file, customColumnMap = null) {
 export function exportComparisonToExcel(analyzedItems, quotationInfo) {
   const rows = analyzedItems.map((item) => ({
     'م': item.itemNo,
-    'نوع القطعة': item.productGradeLabel || '--',
-    'رقم القطعة عند المورد': item.supplierPartNumber,
-    'الرقم المعتمد بمخزوننا (درة السيارة)': item.ourSku || '--',
-    'اسم القطعة عند المورد': item.supplierPartName,
-    'اسم الصنف بمخزوننا': item.ourName,
+    'نوع القطعة': sanitizeExcelCell(item.productGradeLabel || '--'),
+    'رقم القطعة عند المورد': sanitizeExcelCell(item.supplierPartNumber),
+    'الرقم المعتمد بمخزوننا (درة السيارة)': sanitizeExcelCell(item.ourSku || '--'),
+    'اسم القطعة عند المورد': sanitizeExcelCell(item.supplierPartName),
+    'اسم الصنف بمخزوننا': sanitizeExcelCell(item.ourName),
     'الكمية المطلوبة (QTY)': item.requestedQty || 1,
     'سعر المورد للقطعة (ر.س)': item.supplierPrice,
     'إجمالي قيمة المورد للكمية (ر.س)': item.supplierBatchValue || (item.supplierPrice * (item.requestedQty || 1)),
@@ -1023,12 +1024,12 @@ export function exportComparisonToExcel(analyzedItems, quotationInfo) {
       ? (item.verdict === 'cheaper' ? `وفر ${item.batchSavingsAmount.toFixed(2)}` : item.verdict === 'expensive' ? `زيادة ${item.batchExtraAmount.toFixed(2)}` : '0.00') 
       : '--',
     'نسبة الفرق %': item.diffPercent !== null ? `${item.diffPercent.toFixed(1)}%` : '--',
-    'التقييم والتوصية': item.verdictLabel,
+    'التقييم والتوصية': sanitizeExcelCell(item.verdictLabel),
     'إجمالي رصيدنا المتوفر بالمخزن': item.ourTotalQty,
     'فرع المركز الرئيسي': item.ourQtyMain,
     'فرع الرواف': item.ourQtyRawaf,
     'فرع السليم': item.ourQtySulaim,
-    'التصنيف': item.ourCategory
+    'التصنيف': sanitizeExcelCell(item.ourCategory)
   }));
 
   const worksheet = XLSX.utils.json_to_sheet(rows);

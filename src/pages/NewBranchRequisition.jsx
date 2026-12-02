@@ -266,6 +266,20 @@ export default function NewBranchRequisition() {
             color: #0f172a !important;
             font-size: 8pt !important;
             font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+            overflow: visible !important;
+          }
+          #root, #root > div, .min-h-screen, .bi-main-content, main, .bi-main-content * {
+            transform: none !important;
+            filter: none !important;
+            backdrop-filter: none !important;
+          }
+          .min-h-screen, .bi-main-content, main {
+            overflow: visible !important;
+            overflow-x: visible !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
           }
           .no-print, header, nav, aside, .bi-main-content > header, button, .tabs-bar, .filters-bar {
             display: none !important;

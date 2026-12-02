@@ -1,7 +1,9 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   FileText,
   Printer,
+  MessageCircle,
   Download,
   Plus,
   Trash2,
@@ -42,6 +44,7 @@ import * as XLSX from 'xlsx';
 import doraLogo from '../assets/dora_logo.png';
 import { tafqeetSAR } from '../lib/tafqeet';
 import { formatSAR, formatNum } from '../lib/kpiEngine';
+import { sanitizeExcelCell } from '../lib/inventoryIntelligence';
 import { getAllInventoryParts, registerInventoryItemIfNotExists } from '../lib/customInventoryStore';
 import {
   getSavedQuotations,
@@ -114,9 +117,9 @@ export default function CorporateQuotations() {
     // Initial background sync from Hostinger & Supabase
     syncQuotationsFromDatabase()
       .then((quotes) => {
-        if (Array.isArray(quotes) && quotes.length > 0) {
-          setSavedQuotes(quotes);
-          setSyncStatus('synced');
+        if (Array.isArray(quotes)) {
+          if (quotes.length > 0) setSavedQuotes(quotes);
+          setSyncStatus(quotes?._syncStatus === 'synced' ? 'synced' : 'offline');
         }
       })
       .catch((err) => {
@@ -126,7 +129,7 @@ export default function CorporateQuotations() {
 
     // Listen to quote updates across tabs or stores
     const handleQuotesUpdated = (e) => {
-      if (Array.isArray(e.detail) && e.detail.length > 0) {
+      if (Array.isArray(e.detail)) {
         setSavedQuotes(e.detail);
       }
     };
@@ -348,19 +351,25 @@ export default function CorporateQuotations() {
       };
       const saved = await upsertQuotation(toSave);
       setCurrentQuote(saved);
-      
-      // Sync with cloud server and update state
-      const syncedList = await syncQuotationsFromDatabase();
-      const updatedList = Array.isArray(syncedList) && syncedList.length > 0 ? syncedList : getSavedQuotations();
-      setSavedQuotes(updatedList);
-      
-      const foundInSynced = updatedList.find(q => q.id === saved.id || q.quoteNumber === saved.quoteNumber);
-      if (foundInSynced) {
-        setCurrentQuote(foundInSynced);
+
+      const isSynced = saved?._syncStatus === 'synced';
+      if (isSynced) {
+        const syncedList = await syncQuotationsFromDatabase();
+        const updatedList = Array.isArray(syncedList) && syncedList.length > 0 ? syncedList : getSavedQuotations();
+        setSavedQuotes(updatedList);
+
+        const foundInSynced = updatedList.find(q => q.id === saved.id || q.quoteNumber === saved.quoteNumber);
+        if (foundInSynced) {
+          setCurrentQuote(foundInSynced);
+        }
+
+        setSyncStatus('synced');
+        showToast(`✓ تم حفظ عرض السعر [${saved.quoteNumber}] ومزامنته سحابياً بنجاح`);
+      } else {
+        setSavedQuotes(getSavedQuotations());
+        setSyncStatus('offline');
+        showToast(`تم حفظ عرض السعر [${saved.quoteNumber}] محلياً في جهازك (تعذر الاتصال بالسيرفر)`);
       }
-      
-      setSyncStatus('synced');
-      showToast(`✓ تم حفظ عرض السعر [${saved.quoteNumber}] ومزامنته سحابياً بنجاح`);
     } catch (err) {
       console.error(err);
       setSyncStatus('offline');
@@ -431,8 +440,8 @@ export default function CorporateQuotations() {
     try {
       const rows = calculatedItems.map((item) => ({
         'م': item.index,
-        'رقم القطعة SKU': item.sku || '',
-        'البند الوصف': item.name,
+        'رقم القطعة SKU': sanitizeExcelCell(item.sku || ''),
+        'البند الوصف': sanitizeExcelCell(item.name),
         'السعر Price (قبل الضريبة)': Number(item.unitPriceBeforeTax.toFixed(2)),
         'الكمية Qty': item.qty,
         'المجموع قبل الضريبه Total Before Tax': Number(item.totalBeforeTax.toFixed(2)),
@@ -477,92 +486,116 @@ export default function CorporateQuotations() {
     }, 150);
   };
 
+  const handleSendWhatsApp = () => {
+    const rawPhone = String(currentQuote.clientCompany?.phone || currentQuote.clientContact?.mobile || '').replace(/\D/g, '');
+    let formattedPhone = rawPhone;
+    if (formattedPhone.startsWith('05') && formattedPhone.length === 10) {
+      formattedPhone = `966${formattedPhone.slice(1)}`;
+    } else if (formattedPhone.startsWith('5') && formattedPhone.length === 9) {
+      formattedPhone = `966${formattedPhone}`;
+    }
+
+    const vehicleLabel = [
+      currentQuote.vehicle?.make,
+      currentQuote.vehicle?.model,
+      currentQuote.vehicle?.year
+    ].filter(Boolean).join(' ') || '—';
+
+    const lines = [
+      `*عرض سعر رسمي - ${currentQuote.ourCompany?.companyName || 'شركة درة السيارة لقطع غيار السيارات'}*`,
+      `رقم العرض: *${currentQuote.quoteNumber}*`,
+      `التاريخ: ${currentQuote.issueDate} (سارٍ لمدة ${currentQuote.validDays || 4} أيام)`,
+      `العميل: *${currentQuote.clientCompany?.name || 'عميلنا العزيز'}*`,
+      `المركبة: ${vehicleLabel}${currentQuote.vehicle?.plate ? ` · اللوحة: ${currentQuote.vehicle.plate}` : ''}`,
+      `عدد الأصناف: ${calculatedItems.length} صنف`,
+      `المجموع قبل الضريبة: ${formatNum(totals.totalBeforeTax, 2)} ر.س`,
+      `ضريبة القيمة المضافة (15%): ${formatNum(totals.totalVat, 2)} ر.س`,
+      `*الإجمالي النهائي شامل الضريبة: ${formatNum(totals.totalWithVat, 2)} ر.س*`,
+      `(${tafqeetText})`,
+      '',
+      `للتواصل: ${currentQuote.ourCompany?.phone || '0539454377 - 0538834212'}`
+    ];
+
+    const url = formattedPhone
+      ? `https://wa.me/${formattedPhone}?text=${encodeURIComponent(lines.join('\n'))}`
+      : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    showToast('تم تجهيز رسالة عرض السعر للعميل عبر واتساب');
+  };
+
   return (
     <div className={`space-y-6 pb-20 text-right font-sans ${isFullScreen ? 'fixed inset-0 z-50 bg-slate-950/95 overflow-y-auto p-4 sm:p-8' : ''}`} dir="rtl">
-      {/* ── Print Specific Stylesheet (Guarantees 100% Clean A4 Output) ── */}
+      {/* ── Print Specific Stylesheet (Guarantees 100% Clean A4 Output via Body Portal) ── */}
       <style>{`
         @media print {
           @page {
             size: A4 portrait;
             margin: 10mm 8mm 10mm 8mm;
           }
-          html, body, #root, #root > div, .min-h-screen, .bi-main-content, main, .print-container-wrapper, .print-a4-sheet {
+          body:has(#corporate-quote-print-portal) #root {
+            display: none !important;
+          }
+          html, body {
             background: #ffffff !important;
             color: #000000 !important;
-            font-size: 10px !important;
             margin: 0 !important;
             padding: 0 !important;
             width: 100% !important;
-            min-width: 0 !important;
-            overflow: visible !important;
-            overflow-x: visible !important;
-            overflow-y: visible !important;
             height: auto !important;
-            max-height: none !important;
+            overflow: visible !important;
+            direction: rtl !important;
+          }
+          #corporate-quote-print-portal {
+            display: block !important;
+            position: static !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+            overflow: visible !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
-          aside,
-          header,
-          nav,
-          .no-print,
-          .print-hidden-important,
-          [data-sidebar] {
-            display: none !important;
-            visibility: hidden !important;
-            height: 0 !important;
-            width: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-          }
-          .bi-main-content {
-            margin: 0 !important;
-            padding: 0 !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            overflow: visible !important;
-          }
-          .print-container-wrapper {
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            overflow: visible !important;
-          }
-          .print-a4-sheet {
+          #corporate-quote-print-portal .print-a4-sheet {
+            display: block !important;
             width: 100% !important;
             max-width: 100% !important;
             margin: 0 auto !important;
             padding: 0 !important;
             border: none !important;
+            border-radius: 0 !important;
             box-shadow: none !important;
             background: #ffffff !important;
+            color: #0f172a !important;
             min-height: 0 !important;
             height: auto !important;
             overflow: visible !important;
           }
-          .print-table {
+          #corporate-quote-print-portal .print-table {
             width: 100% !important;
             border-collapse: collapse !important;
           }
-          .print-table td, .print-table th {
-            padding: 3.5px 5px !important;
-            font-size: 9px !important;
-            line-height: 1.25 !important;
+          #corporate-quote-print-portal .print-table td,
+          #corporate-quote-print-portal .print-table th {
+            padding: 4px 6px !important;
+            font-size: 9.5px !important;
+            line-height: 1.3 !important;
             border: 1px solid #94a3b8 !important;
           }
-          .print-table th {
+          #corporate-quote-print-portal .print-table th {
             background-color: #f1f5f9 !important;
             font-weight: 800 !important;
             color: #0f172a !important;
           }
-          .print-table tr {
+          #corporate-quote-print-portal .print-table tr {
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
-          .print-table thead {
+          #corporate-quote-print-portal .print-table thead {
             display: table-header-group !important;
           }
-          .print-avoid-break {
+          #corporate-quote-print-portal .print-avoid-break {
             page-break-inside: avoid !important;
             break-inside: avoid !important;
           }
@@ -713,6 +746,16 @@ export default function CorporateQuotations() {
                 >
                   <Printer className="w-3.5 h-3.5 text-emerald-400" />
                   <span>طباعة / PDF</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSendWhatsApp}
+                  className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  title="إرسال ملخص عرض السعر للعميل عبر واتساب"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-white" />
+                  <span>إرسال للعميل</span>
                 </button>
 
                 <button
@@ -1136,15 +1179,51 @@ export default function CorporateQuotations() {
         </div>
       )}
       {/* ───────────────────────────────────────────────────────────── */}
-      {/* ── OFFICIAL A4 PRINT DOCUMENT (ULTRA CLEAN EXECUTIVE LOOK) ── */}
+      {/* ── OFFICIAL A4 PRINT DOCUMENT (ON-SCREEN PREVIEW + PORTAL) ── */}
       {/* ───────────────────────────────────────────────────────────── */}
-      <div className="max-w-[1020px] mx-auto overflow-hidden print:overflow-visible print:max-w-none print:m-0 print:p-0 print-container-wrapper">
-        <div
-          className={`${
-            viewMode === 'preview' && hasPreviewData ? 'block' : 'hidden print:block'
-          } print-a4-sheet bg-white text-slate-900 border border-slate-300 rounded-2xl p-6 sm:p-10 shadow-xl space-y-4 font-sans`}
-          style={viewMode === 'preview' && hasPreviewData ? { minHeight: '297mm' } : undefined}
-        >
+      {viewMode === 'preview' && hasPreviewData && (
+        <div className="max-w-[1020px] mx-auto overflow-hidden no-print print-container-wrapper">
+          <QuotationA4Sheet
+            currentQuote={currentQuote}
+            calculatedItems={calculatedItems}
+            totals={totals}
+            tafqeetText={tafqeetText}
+          />
+        </div>
+      )}
+
+      {hasPreviewData &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div id="corporate-quote-print-portal" className="hidden print:block" dir="rtl">
+            <QuotationA4Sheet
+              currentQuote={currentQuote}
+              calculatedItems={calculatedItems}
+              totals={totals}
+              tafqeetText={tafqeetText}
+              isPrintPortal
+            />
+          </div>,
+          document.body
+        )}
+    </div>
+  );
+}
+
+function QuotationA4Sheet({
+  currentQuote,
+  calculatedItems,
+  totals,
+  tafqeetText,
+  isPrintPortal = false
+}) {
+  return (
+    <div
+      className={`print-a4-sheet bg-white text-slate-900 ${
+        isPrintPortal ? 'p-0 border-none rounded-none shadow-none' : 'border border-slate-300 rounded-2xl p-6 sm:p-10 shadow-xl'
+      } space-y-4 font-sans`}
+      style={!isPrintPortal ? { minHeight: '297mm' } : undefined}
+    >
           {/* ── 1. TOP HEADER (الترويسة الرسمية لشركة درة للسيارات) ── */}
           <div className="flex items-start justify-between border-b-2 border-slate-800 pb-3 gap-4">
             {/* Right: Company Logo & Details */}
@@ -1410,7 +1489,5 @@ export default function CorporateQuotations() {
             </div>
           </div>
         </div>
-      </div>
-    </div>
   );
 }

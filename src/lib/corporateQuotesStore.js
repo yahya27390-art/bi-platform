@@ -193,28 +193,10 @@ export function getSavedQuotations() {
   if (typeof window === 'undefined') return defaultList;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
+    if (raw !== null) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        // Ensure Azera 2026 quote exists with full 23 items
-        const hasAzera = parsed.some(q => q.id === 'QUO-009695' || q.quoteNumber === '009695');
-        if (!hasAzera) {
-          parsed.unshift(DORA_TO_AZERA_2026_QUOTATION);
-          saveQuotations(parsed);
-          return parsed;
-        } else {
-          // If Azera quote exists but has fewer than 23 items, update it with complete items
-          const azeraIdx = parsed.findIndex(q => q.id === 'QUO-009695' || q.quoteNumber === '009695');
-          if (azeraIdx !== -1 && (parsed[azeraIdx].items?.length || 0) < 23) {
-            parsed[azeraIdx] = {
-              ...parsed[azeraIdx],
-              ...DORA_TO_AZERA_2026_QUOTATION,
-              items: [...ITEMS_AZERA_2026]
-            };
-            saveQuotations(parsed);
-          }
-          return parsed;
-        }
+      if (Array.isArray(parsed)) {
+        return parsed;
       }
     }
   } catch (err) {
@@ -321,12 +303,15 @@ export async function syncQuotationsFromDatabase() {
 
       const merged = Array.from(localMap.values());
       saveQuotations(merged);
+      Object.defineProperty(merged, '_syncStatus', { value: 'synced', enumerable: false });
       return merged;
     }
   } catch (err) {
     console.warn('syncQuotationsFromDatabase notice:', err);
   }
-  return getSavedQuotations();
+  const fallback = getSavedQuotations();
+  Object.defineProperty(fallback, '_syncStatus', { value: 'offline', enumerable: false });
+  return fallback;
 }
 
 export async function upsertQuotation(quote) {
@@ -344,16 +329,19 @@ export async function upsertQuotation(quote) {
   }
   saveQuotations(all);
 
-  // 1. Sync to Hostinger Server (awaited for data integrity)
-  try {
-    await saveToHostingerServer(updatedQuote);
-  } catch (err) {
-    console.warn('Hostinger save notice:', err);
-  }
+  // 1. Sync to both Hostinger Server & Supabase Cloud in parallel
+  const [hostingerRes, supabaseRes] = await Promise.allSettled([
+    saveToHostingerServer(updatedQuote),
+    saveCorporateQuotationToDatabase(updatedQuote),
+  ]);
 
-  // 2. Sync to Supabase in background
-  saveCorporateQuotationToDatabase(updatedQuote).catch(err => {
-    console.warn('Background Supabase save notice:', err);
+  const hostingerOk = hostingerRes.status === 'fulfilled' && Boolean(hostingerRes.value);
+  const supabaseOk = supabaseRes.status === 'fulfilled' && Boolean(supabaseRes.value?.success);
+
+  Object.defineProperty(updatedQuote, '_syncStatus', {
+    value: hostingerOk || supabaseOk ? 'synced' : 'offline',
+    enumerable: false,
+    configurable: true,
   });
 
   return updatedQuote;

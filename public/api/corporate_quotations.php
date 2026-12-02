@@ -11,10 +11,13 @@ $allowedOrigins = [
     'https://bi.doracar.com',
     'https://doracar.com',
     'http://localhost:5173',
+    'http://localhost:5174',
     'http://localhost:3000',
-    'http://127.0.0.1:5173'
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174'
 ];
 
+header('Vary: Origin');
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if (in_array($origin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
@@ -54,7 +57,7 @@ if (!file_exists($dataDir)) {
     mkdir($dataDir, 0755, true);
 }
 if (!file_exists($htaccessFile)) {
-    file_put_contents($htaccessFile, "Order Allow,Deny\nDeny from all\n");
+    file_put_contents($htaccessFile, "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder Allow,Deny\nDeny from all\n</IfModule>\n");
 }
 
 function getStoredQuotes($dataFile) {
@@ -104,12 +107,17 @@ if ($method === 'POST') {
     }
 
     $action = $payload['action'] ?? 'save';
+    $lockFp = fopen($dataDir . '/corporate_quotes.lock', 'c');
+    if ($lockFp) {
+        flock($lockFp, LOCK_EX);
+    }
     $currentQuotes = getStoredQuotes($dataFile);
-    $now = date('Y-m-d H:i:s');
+    $now = gmdate('c');
 
     if ($action === 'delete') {
         $id = $payload['id'] ?? null;
         if (!$id) {
+            if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
             http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Missing quote id']);
             exit;
@@ -117,7 +125,13 @@ if ($method === 'POST') {
         $filtered = array_values(array_filter($currentQuotes, function($q) use ($id) {
             return ($q['id'] ?? '') !== $id;
         }));
-        saveStoredQuotes($dataFile, $filtered);
+        $ok = saveStoredQuotes($dataFile, $filtered);
+        if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
+        if ($ok === false) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to write data file on server']);
+            exit;
+        }
         echo json_encode(['success' => true, 'action' => 'deleted', 'id' => $id]);
         exit;
     }
@@ -148,6 +162,7 @@ if ($method === 'POST') {
     }
 
     $ok = saveStoredQuotes($dataFile, $currentQuotes);
+    if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
 
     if ($ok === false) {
         http_response_code(500);

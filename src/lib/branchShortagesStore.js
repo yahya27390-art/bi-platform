@@ -1,5 +1,6 @@
 import * as XLSX from 'xlsx';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { sanitizeExcelCell } from './inventoryIntelligence';
 import { REAL_ALL_PARTS } from '../data/realInventoryData';
 import { normalizePartNumber } from './supplierPriceComparator';
 import {
@@ -530,12 +531,12 @@ export function exportShortagesBatchToExcel(batch, branchMeta, customItems = nul
 
   const rows = items.map((item, index) => ({
     'م': index + 1,
-    'رقم القطعة': item.partNumber,
-    'اسم وتوصيف الصنف': item.partName,
+    'رقم القطعة': sanitizeExcelCell(item.partNumber),
+    'اسم وتوصيف الصنف': sanitizeExcelCell(item.partName),
     'الكمية المطلوبة': item.requestedQty,
-    'درجة الأهمية': PRIORITY_LEVELS[item.priority]?.label || item.priority,
-    'ملاحظات الموظف / العميل': item.notes || '--',
-    'الموظف المسجل': item.createdByName,
+    'درجة الأهمية': sanitizeExcelCell(PRIORITY_LEVELS[item.priority]?.label || item.priority),
+    'ملاحظات الموظف / العميل': sanitizeExcelCell(item.notes || '--'),
+    'الموظف المسجل': sanitizeExcelCell(item.createdByName),
     'تاريخ التسجيل': new Date(item.createdAt).toLocaleDateString('ar-SA'),
     'وقت التسجيل': new Date(item.createdAt).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' }),
     'حالة القائمة': isOrdered ? 'تم الطلب من المورد' : 'قيد التسجيل النشط'
@@ -574,7 +575,7 @@ async function syncItemToCloud(item) {
       }
     ]);
   } catch (err) {
-    // Non-blocking catch
+    console.warn('syncItemToCloud error:', err);
   }
 }
 
@@ -595,7 +596,7 @@ async function syncBatchToCloud(batch) {
       }
     ]);
   } catch (err) {
-    // Non-blocking catch
+    console.warn('syncBatchToCloud error:', err);
   }
 }
 

@@ -237,10 +237,35 @@ export function saveLocalCustomerOrders(orders) {
   }
 }
 
+const DELETED_ORDERS_KEY = 'dora_customer_orders_deleted_v1';
+
+function getDeletedOrderIds() {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = localStorage.getItem(DELETED_ORDERS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.map(String) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function markOrderDeleted(orderId) {
+  if (typeof window === 'undefined' || !orderId) return;
+  try {
+    const set = getDeletedOrderIds();
+    set.add(String(orderId));
+    localStorage.setItem(DELETED_ORDERS_KEY, JSON.stringify(Array.from(set).slice(-200)));
+  } catch (err) {
+    console.warn('Error recording deleted order tombstone:', err);
+  }
+}
+
 /**
  * Fetch orders from Hostinger server and merge with local cache using safe timestamps
  */
 export async function syncCustomerOrdersFromServer() {
+  let synced = false;
   try {
     const res = await fetch(HOSTINGER_ORDERS_API, {
       cache: 'no-store',
@@ -249,19 +274,30 @@ export async function syncCustomerOrdersFromServer() {
     if (res.ok) {
       const data = await res.json();
       if (Array.isArray(data.orders)) {
+        synced = true;
+        const deletedIds = getDeletedOrderIds();
         const local = getLocalCustomerOrders();
-        const serverIds = new Set(data.orders.map(o => String(o.id)));
-        // Preserve any draft/offline orders created locally not yet seen by server
-        const localOnly = local.filter(o => o && o.id && !serverIds.has(String(o.id)));
-        const merged = [...data.orders, ...localOnly];
+        const serverOrders = data.orders.filter(o => o && o.id && !deletedIds.has(String(o.id)));
+        const serverIds = new Set(serverOrders.map(o => String(o.id)));
+        // Preserve any draft/offline orders created locally not yet seen by server (excluding deleted tombstones)
+        const localOnly = local.filter(
+          o => o && o.id && !serverIds.has(String(o.id)) && !deletedIds.has(String(o.id))
+        );
+        const merged = [...serverOrders, ...localOnly];
         saveLocalCustomerOrders(merged);
+        Object.defineProperty(merged, '_syncStatus', { value: 'synced', enumerable: false });
         return merged;
       }
     }
   } catch (err) {
     console.warn('Hostinger sync orders notice:', err);
   }
-  return getLocalCustomerOrders();
+  const fallback = getLocalCustomerOrders();
+  Object.defineProperty(fallback, '_syncStatus', {
+    value: synced ? 'synced' : 'offline',
+    enumerable: false
+  });
+  return fallback;
 }
 
 /**
@@ -406,6 +442,7 @@ export async function updateCustomerOrderStatus(orderId, newStatus, staffName = 
  * Delete order
  */
 export function deleteCustomerOrder(orderId) {
+  markOrderDeleted(orderId);
   const all = getLocalCustomerOrders();
   const filtered = all.filter(o => String(o.id) !== String(orderId));
   saveLocalCustomerOrders(filtered);

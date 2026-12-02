@@ -114,7 +114,7 @@ export default function App() {
         <Route 
           path="/campaign-lab" 
           element={
-            <BIProtectedRoute requiredPermission="canViewPrivateCampaignLab" fallback={<Navigate to="/owner" replace />}>
+            <BIProtectedRoute requiredPermission="canViewPrivateCampaignLab" fallback={<Navigate to="/" replace />}>
               <PrivateCampaignLab />
             </BIProtectedRoute>
           } 
@@ -143,7 +143,11 @@ export default function App() {
         />
         <Route 
           path="/owner" 
-          element={<OwnerExecutiveDashboard />} 
+          element={
+            <BIProtectedRoute requiredPermission="canAccessOwnerCockpit" fallback={<Navigate to="/" replace />}>
+              <OwnerExecutiveDashboard />
+            </BIProtectedRoute>
+          } 
         />
       </Route>
 

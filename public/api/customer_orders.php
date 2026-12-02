@@ -11,10 +11,13 @@ $allowedOrigins = [
     'https://bi.doracar.com',
     'https://doracar.com',
     'http://localhost:5173',
+    'http://localhost:5174',
     'http://localhost:3000',
-    'http://127.0.0.1:5173'
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5174'
 ];
 
+header('Vary: Origin');
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if (in_array($origin, $allowedOrigins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
@@ -57,7 +60,7 @@ if (!file_exists($dataDir)) {
     mkdir($dataDir, 0755, true);
 }
 if (!file_exists($htaccessFile)) {
-    file_put_contents($htaccessFile, "Order Allow,Deny\nDeny from all\n");
+    file_put_contents($htaccessFile, "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nOrder Allow,Deny\nDeny from all\n</IfModule>\n");
 }
 
 function getStoredOrders($dataFile) {
@@ -107,12 +110,17 @@ if ($method === 'POST') {
     }
 
     $action = $payload['action'] ?? 'save';
+    $lockFp = fopen($dataDir . '/customer_orders.lock', 'c');
+    if ($lockFp) {
+        flock($lockFp, LOCK_EX);
+    }
     $currentOrders = getStoredOrders($dataFile);
     $now = gmdate('Y-m-d\TH:i:s\Z');
 
     if ($action === 'delete') {
         $id = $payload['id'] ?? null;
         if (!$id) {
+            if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
             http_response_code(400);
             echo json_encode(['success' => false, 'error' => 'Missing order id']);
             exit;
@@ -120,7 +128,13 @@ if ($method === 'POST') {
         $filtered = array_values(array_filter($currentOrders, function($o) use ($id) {
             return ($o['id'] ?? '') !== $id && ($o['orderNumber'] ?? '') !== $id;
         }));
-        saveStoredOrders($dataFile, $filtered);
+        $ok = saveStoredOrders($dataFile, $filtered);
+        if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
+        if ($ok === false) {
+            http_response_code(500);
+            echo json_encode(['success' => false, 'error' => 'Failed to write data file on server']);
+            exit;
+        }
         echo json_encode(['success' => true, 'action' => 'deleted', 'id' => $id]);
         exit;
     }
@@ -146,8 +160,8 @@ if ($method === 'POST') {
                 $currentOrders[$idx]['statusHistory'][] = [
                     'status' => $newStatus,
                     'time' => $now,
-                    'by' => htmlspecialchars($payload['staffName'] ?? 'الموظف', ENT_QUOTES, 'UTF-8'),
-                    'note' => htmlspecialchars($payload['note'] ?? '', ENT_QUOTES, 'UTF-8')
+                    'by' => (string)($payload['staffName'] ?? 'الموظف'),
+                    'note' => (string)($payload['note'] ?? '')
                 ];
                 $found = true;
                 break;
@@ -167,8 +181,8 @@ if ($method === 'POST') {
                         $currentOrders[$idx]['statusHistory'][] = [
                             'status' => $newStatus,
                             'time' => $now,
-                            'by' => htmlspecialchars($payload['staffName'] ?? 'الموظف', ENT_QUOTES, 'UTF-8'),
-                            'note' => htmlspecialchars($payload['note'] ?? '', ENT_QUOTES, 'UTF-8')
+                            'by' => (string)($payload['staffName'] ?? 'الموظف'),
+                            'note' => (string)($payload['note'] ?? '')
                         ];
                         $found = true;
                         break;
@@ -178,7 +192,13 @@ if ($method === 'POST') {
         }
 
         if ($found) {
-            saveStoredOrders($dataFile, $currentOrders);
+            $ok = saveStoredOrders($dataFile, $currentOrders);
+            if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
+            if ($ok === false) {
+                http_response_code(500);
+                echo json_encode(['success' => false, 'error' => 'Failed to write data file on server']);
+                exit;
+            }
             echo json_encode([
                 'success' => true, 
                 'action' => 'status_updated', 
@@ -188,6 +208,7 @@ if ($method === 'POST') {
             ], JSON_UNESCAPED_UNICODE);
             exit;
         } else {
+            if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
             http_response_code(404);
             echo json_encode(['success' => false, 'error' => 'Order not found']);
             exit;
@@ -252,8 +273,8 @@ if ($method === 'POST') {
             $order['statusHistory'][] = [
                 'status' => $order['status'],
                 'time' => $now,
-                'by' => htmlspecialchars($order['recordedByUser'] ?? 'المستخدم', ENT_QUOTES, 'UTF-8'),
-                'note' => htmlspecialchars($order['notes'] ?? '', ENT_QUOTES, 'UTF-8')
+                'by' => (string)($order['recordedByUser'] ?? 'المستخدم'),
+                'note' => (string)($order['notes'] ?? '')
             ];
         }
         $currentOrders[$foundIndex] = array_merge($prev, $order);
@@ -265,6 +286,7 @@ if ($method === 'POST') {
     }
 
     $ok = saveStoredOrders($dataFile, $currentOrders);
+    if ($lockFp) { flock($lockFp, LOCK_UN); fclose($lockFp); }
 
     if ($ok === false) {
         http_response_code(500);

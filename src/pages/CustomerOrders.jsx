@@ -190,7 +190,7 @@ export default function CustomerOrders() {
     syncCustomerOrdersFromServer()
       .then((data) => {
         setOrders(data);
-        setSyncStatus('synced');
+        setSyncStatus(data?._syncStatus === 'synced' ? 'synced' : 'offline');
       })
       .catch((err) => {
         console.warn('Sync orders failed:', err);
@@ -691,7 +691,7 @@ export default function CustomerOrders() {
       {/* ── Print Styles ── */}
       <style>{`
         @media print {
-          #root {
+          body:has(#print-receipt-section) #root {
             display: none !important;
           }
           html, body {
