@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as d3 from "d3";
 import { motion } from "motion/react";
 import { formatSAR, formatNum } from "../../lib/kpiEngine";
@@ -19,14 +19,15 @@ export default function PaymentMethodMix({
   const centerValueRef = useRef(null);
   const [hoveredItem, setHoveredItem] = useState(null);
 
-  const filteredFromSchema = DORA_SALES_BY_PAYMENT_METHOD.filter(
-    (p) => p.periodId === periodId
-  );
-  const paymentList =
-    payments ||
-    (filteredFromSchema.length > 0
-      ? filteredFromSchema
-      : DORA_SALES_BY_PAYMENT_METHOD.filter((p) => p.periodId === "p-2026-11"));
+  const paymentList = useMemo(() => {
+    if (payments) return payments;
+    const filtered = DORA_SALES_BY_PAYMENT_METHOD.filter(
+      (p) => p.periodId === periodId
+    );
+    return filtered.length > 0
+      ? filtered
+      : DORA_SALES_BY_PAYMENT_METHOD.filter((p) => p.periodId === "p-2026-11");
+  }, [payments, periodId]);
 
   const totalAmount = paymentList.reduce((s, p) => s + (p.amount || 0), 0);
   const installmentTotal =
@@ -111,6 +112,7 @@ export default function PaymentMethodMix({
 
     centerLabelRef.current = g
       .append("text")
+      .attr("x", 0)
       .attr("y", -6)
       .attr("text-anchor", "middle")
       .attr("fill", "#64748B")
@@ -121,6 +123,7 @@ export default function PaymentMethodMix({
 
     centerValueRef.current = g
       .append("text")
+      .attr("x", 0)
       .attr("y", 14)
       .attr("text-anchor", "middle")
       .attr("fill", "#0F172A")
@@ -168,13 +171,31 @@ export default function PaymentMethodMix({
       {/* Grid: D3 Sharp Donut on Left + Breakdown List on Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-5 relative flex flex-col items-center justify-center border border-slate-200 bg-slate-50 p-4">
-          <svg ref={svgRef} className="w-full max-w-[260px] h-[250px] overflow-visible" />
-          {hoveredItem && (
-            <div className="mt-2 w-full border border-slate-900 bg-[#0F172A] px-3 py-1.5 text-xs text-white flex items-center justify-between tabular-nums">
-              <span className="font-bold">{hoveredItem.nameAr}</span>
-              <span className="font-black text-emerald-300">{hoveredItem.sharePct.toFixed(2)}%</span>
-            </div>
-          )}
+          <svg
+            ref={svgRef}
+            dir="ltr"
+            className="w-full max-w-[260px] h-[250px] overflow-visible"
+          />
+          <div
+            className={`mt-2 w-full min-h-[34px] border px-3 py-1.5 text-xs flex items-center justify-between tabular-nums transition-opacity ${
+              hoveredItem
+                ? "border-slate-900 bg-[#0F172A] text-white opacity-100"
+                : "border-transparent bg-transparent text-slate-400 opacity-70"
+            }`}
+          >
+            {hoveredItem ? (
+              <>
+                <span className="font-bold">{hoveredItem.nameAr}</span>
+                <span className="font-black text-emerald-300">
+                  {hoveredItem.sharePct.toFixed(2)}%
+                </span>
+              </>
+            ) : (
+              <span className="w-full text-center text-[11px] font-medium">
+                مرّر المؤشر على أي شريحة لعرض التفاصيل
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="lg:col-span-7 space-y-2">
