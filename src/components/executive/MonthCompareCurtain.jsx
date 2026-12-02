@@ -9,7 +9,7 @@ import {
   MOCK_FINANCIALS,
   MOCK_ECOMMERCE_STATS,
 } from "../../data/mockData";
-import { ARCHITECTURAL_EASE, useCockpitMotion } from "../../lib/motionTokens";
+import { ARCHITECTURAL_EASE, useCockpitMotion, GlassSpotlightCard, CountUp } from "../../lib/motionTokens";
 import { formatSAR } from "../../lib/kpiEngine";
 import { useBITheme } from "../../context/BIThemeContext";
 
@@ -158,7 +158,7 @@ export default function MonthCompareCurtain({ activePeriodId = "p-2026-11" }) {
     <motion.section
       {...scrollRevealProps(0.03)}
       dir="rtl"
-      className={`border p-4 sm:p-6 space-y-4 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}
+      className={`rounded-3xl border p-4 sm:p-6 space-y-4 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}
     >
       {/* Header */}
       <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3.5 ${theme.dividerClass}`}>
@@ -202,23 +202,49 @@ export default function MonthCompareCurtain({ activePeriodId = "p-2026-11" }) {
           const isHovered = hoveredIdx === idx;
 
           return (
-            <div
+            <GlassSpotlightCard
               key={col.label}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}
-              className={`border p-4 flex flex-col justify-between gap-3 transition-colors duration-200 ${
+              glowColor={isPositive ? "rgba(16, 185, 129, 0.16)" : "rgba(244, 63, 94, 0.14)"}
+              className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-colors duration-200 ${
                 isHovered
-                  ? `${theme.surfaceClass} ${theme.isDark ? "border-emerald-400/70" : "border-slate-900"}`
+                  ? `${theme.surfaceClass} ${theme.isDark ? "border-indigo-400/60" : "border-indigo-400"}`
                   : `${theme.subSurfaceClass} ${theme.hoverSurfaceClass}`
               }`}
             >
-              {/* Top Row: Label + Delta Badge */}
+              {/* Top Row: Label + Animated Radial Ring + Delta Badge */}
               <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-black truncate ${theme.isDark ? "text-slate-200" : "text-slate-800"}`}>
-                  {col.label}
-                </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <svg className="w-7 h-7 shrink-0 -rotate-90" viewBox="0 0 28 28">
+                    <circle
+                      cx="14"
+                      cy="14"
+                      r="11"
+                      fill="none"
+                      stroke={theme.isDark ? "rgba(255,255,255,0.10)" : "rgba(15,23,42,0.10)"}
+                      strokeWidth="2.8"
+                    />
+                    <motion.circle
+                      cx="14"
+                      cy="14"
+                      r="11"
+                      fill="none"
+                      stroke={isPositive ? "#10B981" : "#F43F5E"}
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 11}
+                      initial={{ strokeDashoffset: 2 * Math.PI * 11 }}
+                      animate={{ strokeDashoffset: 2 * Math.PI * 11 * (1 - col.currPct / 100) }}
+                      transition={{ duration: 0.8, delay: idx * 0.06, ease: ARCHITECTURAL_EASE }}
+                    />
+                  </svg>
+                  <span className={`text-xs font-black truncate ${theme.isDark ? "text-slate-100" : "text-slate-800"}`}>
+                    {col.label}
+                  </span>
+                </div>
                 <span
-                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 border text-[10px] font-black shrink-0 ${
+                  className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg border text-[10px] font-black shrink-0 ${
                     isPositive
                       ? theme.isDark
                         ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
@@ -238,7 +264,7 @@ export default function MonthCompareCurtain({ activePeriodId = "p-2026-11" }) {
               <div>
                 <div className={`text-[10px] font-bold ${theme.faintText}`}>{curr.shortLabel}</div>
                 <div className={`text-lg sm:text-xl font-black tracking-tight mt-0.5 ${theme.isDark ? "text-white" : "text-[#0F172A]"}`}>
-                  {col.currMain}
+                  <CountUp value={Math.round(col.currVal)} suffix=" ر.س" durationMs={650} />
                 </div>
                 <div className={`text-[10px] font-bold mt-0.5 ${isPositive ? "text-emerald-500" : "text-amber-500"}`}>
                   {col.currSub}
@@ -280,7 +306,7 @@ export default function MonthCompareCurtain({ activePeriodId = "p-2026-11" }) {
                   </span>
                 </div>
               </div>
-            </div>
+            </GlassSpotlightCard>
           );
         })}
       </div>

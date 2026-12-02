@@ -72,7 +72,7 @@ export default function WaterfallChart({ height = 330, periodId: propPeriodId })
         legend: "color",
       },
       style: {
-        backgroundColor: theme.isDark ? "#0A0D14" : "#FFFFFF",
+        backgroundColor: "#00000000",
         fontFamily: "Cairo, sans-serif",
         plot: {
           marker: {

@@ -148,7 +148,7 @@ export default function ThreeMonthComparison({ activePeriodId = "p-2026-11" }) {
         legend: "color",
       },
       style: {
-        backgroundColor: theme.isDark ? "#0A0D14" : "#FFFFFF",
+        backgroundColor: "#00000000",
         fontFamily: "Cairo, sans-serif",
         plot: {
           marker: {
@@ -189,7 +189,7 @@ export default function ThreeMonthComparison({ activePeriodId = "p-2026-11" }) {
     <motion.section
       {...scrollRevealProps(0.04)}
       dir="rtl"
-      className={`border p-4 sm:p-6 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}
+      className={`rounded-3xl border p-4 sm:p-6 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}
     >
       {/* Architectural Header */}
       <div className={`flex flex-col xl:flex-row xl:items-center justify-between gap-3 border-b pb-4 ${theme.dividerClass}`}>

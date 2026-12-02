@@ -11,7 +11,7 @@ import {
   MOCK_PERIODS,
   MOCK_PLATFORM_PERIOD_METRICS,
 } from "../../data/mockData";
-import { ARCHITECTURAL_EASE } from "../../lib/motionTokens";
+import { ARCHITECTURAL_EASE, CountUp } from "../../lib/motionTokens";
 import { formatSAR } from "../../lib/kpiEngine";
 import { useBITheme } from "../../context/BIThemeContext";
 
@@ -130,21 +130,28 @@ export default function VercelAnalyticsStage({
       {
         id: "revenue",
         label: "صافي المبيعات (بدون ضريبة)",
-        value: formatSAR(netRev, false),
+        numValue: Math.round(netRev),
+        decimals: 0,
+        suffix: " ر.س",
         delta: revGrowth,
         sub: `سلة: ${formatSAR(ecm?.totalRevenue ?? 0, false)} (${ecm?.totalOrders || 43} طلب)`,
       },
       {
         id: "target",
         label: "تارجت الفروع (+15% ضريبة)",
-        value: `${effectiveTargetPct.toFixed(2)}%`,
+        numValue: effectiveTargetPct,
+        decimals: 2,
+        suffix: "%",
+        ringPct: Math.min(100, effectiveTargetPct),
         delta: prevFin ? Number((effectiveTargetPct - Number(prevFin.targetAchievementPct || 0)).toFixed(2)) : null,
         sub: `${formatSAR(effectiveVatSales, false)} / ${formatSAR(targetGoal, false)}`,
       },
       {
         id: "profit",
         label: "مجمل الربح الرسمي",
-        value: formatSAR(grossProfit, false),
+        numValue: Math.round(grossProfit),
+        decimals: 0,
+        suffix: " ر.س",
         delta: grossMargin,
         deltaLabel: "% هامش",
         sub: `صافي الربح: ${formatSAR(kpis?.netProfit ?? baseFin.netProfit ?? 0, false)}`,
@@ -152,7 +159,9 @@ export default function VercelAnalyticsStage({
       {
         id: "orders",
         label: "إجمالي الفواتير الميدانية",
-        value: ordersTotal.toLocaleString("en-US"),
+        numValue: ordersTotal,
+        decimals: 0,
+        suffix: "",
         delta: ordersGrowth,
         sub: `متوسط الفاتورة: ${formatSAR(ordersTotal > 0 ? netRev / ordersTotal : 0, false)}`,
       },
@@ -284,7 +293,8 @@ export default function VercelAnalyticsStage({
       .datum(series)
       .attr("fill", "none")
       .attr("stroke", activeTabMeta.accent)
-      .attr("stroke-width", 2)
+      .attr("stroke-width", 2.4)
+      .style("filter", `drop-shadow(0 0 8px ${activeTabMeta.accent}88)`)
       .attr("d", lineGen);
 
     const totalLength = mainPath.node()?.getTotalLength() || 0;
@@ -378,7 +388,7 @@ export default function VercelAnalyticsStage({
   return (
     <section
       dir="rtl"
-      className={`border transition-[background-color,border-color,color] duration-300 tabular-nums ${theme.surfaceClass}`}
+      className={`rounded-3xl border overflow-hidden transition-[background-color,border-color,color] duration-300 tabular-nums ${theme.surfaceClass}`}
     >
       {/* 1. Top Telemetry Bar */}
       <div className={`flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 ${theme.dividerClass}`}>
@@ -460,8 +470,35 @@ export default function VercelAnalyticsStage({
                 )}
               </div>
 
-              <div className="mt-2 text-2xl sm:text-[28px] font-black tracking-tight">
-                {cell.value}
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <div className="text-2xl sm:text-[28px] font-black tracking-tight">
+                  <CountUp value={cell.numValue} decimals={cell.decimals} suffix={cell.suffix} durationMs={700} />
+                </div>
+                {cell.ringPct !== undefined && (
+                  <svg className="w-10 h-10 shrink-0 -rotate-90" viewBox="0 0 36 36">
+                    <circle
+                      cx="18"
+                      cy="18"
+                      r="14"
+                      fill="none"
+                      stroke={theme.isDark ? "rgba(255,255,255,0.12)" : "rgba(15,23,42,0.12)"}
+                      strokeWidth="3.2"
+                    />
+                    <motion.circle
+                      cx="18"
+                      cy="18"
+                      r="14"
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      strokeDasharray={2 * Math.PI * 14}
+                      initial={{ strokeDashoffset: 2 * Math.PI * 14 }}
+                      animate={{ strokeDashoffset: 2 * Math.PI * 14 * (1 - cell.ringPct / 100) }}
+                      transition={{ duration: 0.9, ease: ARCHITECTURAL_EASE }}
+                    />
+                  </svg>
+                )}
               </div>
 
               <div className={`mt-1 text-[11px] font-medium truncate ${theme.faintText}`}>
@@ -535,51 +572,52 @@ export default function VercelAnalyticsStage({
       )}
 
       {/* 3. Full-Width D3 Telemetry Stage with Silky Spring Crosshair & Floating Tooltip */}
-      <div ref={containerRef} dir="ltr" className={`relative p-4 sm:p-5 border-b overflow-hidden ${theme.dividerClass}`}>
-        <svg ref={svgRef} className="w-full h-[290px] overflow-visible" />
+      <div dir="ltr" className={`relative p-4 sm:p-5 border-b overflow-hidden ${theme.dividerClass}`}>
+        <div ref={containerRef} className="relative w-full h-[290px]">
+          <svg ref={svgRef} className="w-full h-[290px] block overflow-visible" />
 
-        {/* Smooth Spring-Damped Vertical & Horizontal Crosshair Guides */}
-        {isHovering && (
-          <>
-            <motion.div
-              style={{
-                left: smoothX,
-                top: chartMargin.top + 16,
-                height: innerH,
-                borderColor: theme.crosshairV,
-              }}
-              className="pointer-events-none absolute w-0 border-l border-dashed opacity-75"
-            />
-            <motion.div
-              style={{
-                top: smoothY,
-                left: chartMargin.left + 16,
-                width: innerW,
-                borderColor: theme.crosshairH,
-              }}
-              className="pointer-events-none absolute h-0 border-t border-dashed opacity-75"
-            />
-            <motion.div
-              style={{
-                left: smoothX,
-                top: smoothY,
-                backgroundColor: activeTabMeta.accent,
-              }}
-              className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-2.5 w-2.5 border-2 border-white"
-            />
-          </>
-        )}
+          {/* Smooth Spring-Damped Vertical & Horizontal Crosshair Guides */}
+          {isHovering && (
+            <>
+              <motion.div
+                style={{
+                  left: smoothX,
+                  top: chartMargin.top,
+                  height: innerH,
+                  borderColor: theme.crosshairV,
+                }}
+                className="pointer-events-none absolute w-0 border-l border-dashed opacity-75"
+              />
+              <motion.div
+                style={{
+                  top: smoothY,
+                  left: chartMargin.left,
+                  width: innerW,
+                  borderColor: theme.crosshairH,
+                }}
+                className="pointer-events-none absolute h-0 border-t border-dashed opacity-75"
+              />
+              <motion.div
+                style={{
+                  left: smoothX,
+                  top: smoothY,
+                  backgroundColor: activeTabMeta.accent,
+                }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-white shadow-[0_0_10px_rgba(255,255,255,0.65)]"
+              />
+            </>
+          )}
 
-        {/* Spring-Interpolated Floating 0px Tooltip (Zero Jumps!) */}
-        {isHovering && hoveredPt && (
-          <motion.div
-            dir="rtl"
-            style={{ left: tooltipX, top: tooltipY }}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.14, ease: ARCHITECTURAL_EASE }}
-            className={`pointer-events-none absolute z-30 border px-3.5 py-2.5 text-xs min-w-[215px] ${theme.tooltipClass}`}
-          >
+          {/* Spring-Interpolated Floating Tooltip (Zero Jumps, Pixel-Exact!) */}
+          {isHovering && hoveredPt && (
+            <motion.div
+              dir="rtl"
+              style={{ left: tooltipX, top: tooltipY }}
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.14, ease: ARCHITECTURAL_EASE }}
+              className={`pointer-events-none absolute z-30 rounded-2xl border px-3.5 py-2.5 text-xs min-w-[215px] ${theme.tooltipClass}`}
+            >
             <div className={`flex items-center justify-between gap-4 border-b pb-1.5 mb-1.5 ${theme.dividerClass}`}>
               <span className="font-black">{hoveredPt.label}</span>
               <span className="text-[11px] font-bold" style={{ color: activeTabMeta.accent }}>
@@ -618,6 +656,7 @@ export default function VercelAnalyticsStage({
             )}
           </motion.div>
         )}
+        </div>
       </div>
 
       {/* 4. Dual Breakdown Tables with Smooth Translucent Share Bars */}

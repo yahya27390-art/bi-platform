@@ -174,7 +174,7 @@ export default function ReconciliationCenter({
   };
 
   return (
-    <div className={`border p-4 sm:p-6 space-y-4 tabular-nums transition-colors duration-300 ${theme.surfaceClass}`} dir="rtl">
+    <div className={`rounded-3xl border p-4 sm:p-6 space-y-4 tabular-nums transition-colors duration-300 ${theme.surfaceClass}`} dir="rtl">
       {/* Clean Executive Header */}
       <div className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3.5 ${theme.dividerClass}`}>
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -254,7 +254,7 @@ export default function ReconciliationCenter({
               onMouseEnter={() => setHoveredId(log.id)}
               onMouseLeave={() => setHoveredId(null)}
               onClick={() => toggleLock(log.id)}
-              className={`group relative border transition-colors p-4 cursor-pointer select-none ${
+              className={`group relative rounded-2xl border transition-colors p-4 cursor-pointer select-none ${
                 isExpanded
                   ? `${theme.surfaceClass} ${theme.isDark ? 'border-white/50' : 'border-slate-900'} z-20`
                   : `${theme.subSurfaceClass} ${theme.hoverSurfaceClass}`

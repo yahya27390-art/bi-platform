@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/utils';
 import { useBIAuth } from '@/auth/BIAuthContext';
 import {
@@ -74,9 +75,139 @@ export default function BISidebar({ mobileOpen, onCloseMobile }) {
 
   const isActive = (item) => {
     if (item.exact) return location.pathname === item.path;
-    if (item.altPaths?.some((p) => location.pathname.startsWith(p))) return true;
-    return location.pathname.startsWith(item.path);
+    if (item.altPaths?.some((p) => location.pathname === p)) return true;
+    return location.pathname === item.path || location.pathname.startsWith(`${item.path}/`);
   };
+
+  function SidebarNavButton({ item, active }) {
+    const [ripples, setRipples] = useState([]);
+    const [hovered, setHovered] = useState(false);
+
+    const handlePointerDown = (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const id = Date.now() + Math.random();
+      setRipples((prev) => [...prev.slice(-3), { id, x, y }]);
+      setTimeout(() => {
+        setRipples((prev) => prev.filter((r) => r.id !== id));
+      }, 650);
+    };
+
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const externalHref =
+      item.isExternal && isLocalHost && item.path.startsWith('/')
+        ? `https://bi.doracar.com${item.path}`
+        : item.path;
+
+    const Component = item.isExternal ? 'a' : Link;
+    const linkProps = item.isExternal
+      ? { href: externalHref, target: '_blank', rel: 'noopener noreferrer', onClick: onCloseMobile }
+      : { to: item.path, onClick: onCloseMobile };
+
+    return (
+      <div
+        className="relative flex items-center justify-center w-full"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        <motion.div
+          whileHover={{ scale: 1.12, x: -2 }}
+          whileTap={{ scale: 0.9 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+          className="relative"
+        >
+          <Component
+            {...linkProps}
+            onPointerDown={handlePointerDown}
+            className={cn(
+              'w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 relative overflow-hidden',
+              active
+                ? item.isOwnerVault
+                  ? 'bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 shadow-[0_8px_22px_rgba(251,191,36,0.45)] font-bold'
+                  : 'bi-sidebar-active-pill bg-white text-[#3730A3] shadow-[0_8px_24px_rgba(255,255,255,0.5)] font-bold'
+                : item.isOwnerVault
+                  ? 'text-amber-300 bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30'
+                  : item.highlight
+                    ? 'text-cyan-300 bg-cyan-400/15 hover:bg-cyan-400/25 border border-cyan-400/30'
+                    : 'text-indigo-100/80 hover:bg-white/15 hover:text-white'
+            )}
+          >
+
+            {/* Hover radial sheen */}
+            <motion.span
+              animate={{ opacity: hovered && !active ? 1 : 0, scale: hovered ? 1 : 0.6 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none absolute inset-0 rounded-2xl"
+              style={{
+                background: 'radial-gradient(circle at center, rgba(255,255,255,0.22), transparent 72%)',
+              }}
+            />
+
+            {/* Concentric Water-Drop Ripples on Click */}
+            {ripples.map((rp) => (
+              <React.Fragment key={rp.id}>
+                <motion.span
+                  initial={{ scale: 0, opacity: 0.85 }}
+                  animate={{ scale: 3.4, opacity: 0 }}
+                  transition={{ duration: 0.58, ease: [0.16, 1, 0.3, 1] }}
+                  className="bi-ripple-circle pointer-events-none absolute w-7 h-7 border-2 border-white/90 bg-sky-300/30"
+                  style={{ left: rp.x - 14, top: rp.y - 14 }}
+                />
+                <motion.span
+                  initial={{ scale: 0, opacity: 0.65 }}
+                  animate={{ scale: 2.5, opacity: 0 }}
+                  transition={{ duration: 0.48, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="bi-ripple-circle pointer-events-none absolute w-7 h-7 border border-indigo-200/80"
+                  style={{ left: rp.x - 14, top: rp.y - 14 }}
+                />
+              </React.Fragment>
+            ))}
+
+            <item.icon
+              className={cn(
+                'w-5 h-5 relative z-10 transition-transform duration-200',
+                hovered && 'scale-110',
+                active
+                  ? item.isOwnerVault
+                    ? 'text-amber-950'
+                    : 'text-[#3730A3]'
+                  : item.isOwnerVault
+                    ? 'text-amber-300'
+                    : item.highlight
+                      ? 'text-cyan-300'
+                      : 'text-indigo-100/85'
+              )}
+            />
+          </Component>
+        </motion.div>
+
+        {/* Animated Floating Glass Tooltip on Hover */}
+        <AnimatePresence>
+          {hovered && (
+            <motion.div
+              initial={{ opacity: 0, x: 8, scale: 0.96 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 6, scale: 0.96 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="hidden lg:flex items-center gap-1.5 absolute right-full mr-3.5 px-3 py-1.5 rounded-xl bg-[#131422]/95 backdrop-blur-xl text-white text-xs font-bold whitespace-nowrap pointer-events-none border border-white/20 shadow-xl z-50"
+            >
+              <span>{item.label}</span>
+              {item.isOwnerVault && (
+                <span className="text-[10px] text-amber-300 font-mono">(PIN)</span>
+              )}
+              {item.highlight && (
+                <span className="text-[10px] text-cyan-300 font-normal">(AI)</span>
+              )}
+              <span className="absolute left-full top-1/2 -translate-y-1/2 border-4 border-transparent border-l-[#131422]/95" />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    );
+  }
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full items-center py-4">
@@ -95,64 +226,14 @@ export default function BISidebar({ mobileOpen, onCloseMobile }) {
 
       <div className="w-8 h-px bg-slate-800/80 mb-3" />
 
-      {/* Icons-Only Nav Items */}
-      <nav className="flex-1 w-full flex flex-col items-center space-y-2 overflow-y-auto px-2">
+      {/* Interactive Icons-Only Nav Items */}
+      <nav className="flex-1 w-full flex flex-col items-center space-y-1.5 overflow-y-auto lg:overflow-visible px-2">
         {visibleNavItems.map((item) => {
           const active = isActive(item);
-          const Component = item.isExternal ? 'a' : Link;
-          const linkProps = item.isExternal
-            ? { href: item.path, onClick: onCloseMobile }
-            : { to: item.path, onClick: onCloseMobile };
-
           return (
             <React.Fragment key={item.path}>
               {item.dividerBefore && <div className="w-7 h-px bg-slate-800/90 my-1 shrink-0" />}
-              <Component
-                {...linkProps}
-              className={cn(
-                'w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 group relative',
-                active
-                  ? item.isOwnerVault
-                    ? 'bg-gradient-to-br from-amber-500 to-amber-700 text-slate-950 shadow-lg shadow-amber-500/35 ring-2 ring-amber-400/40 font-bold'
-                    : 'bg-blue-600 text-white shadow-lg shadow-blue-600/35 ring-2 ring-blue-400/30 font-bold'
-                  : item.isOwnerVault
-                  ? 'text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 shadow-xs'
-                  : item.highlight
-                  ? 'text-cyan-300 bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30'
-                  : 'text-slate-400 hover:bg-white/10 hover:text-white'
-              )}
-            >
-              {/* Active inner edge bar indicator */}
-              {active && (
-                <span className={`absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full ${item.isOwnerVault ? 'bg-amber-400 shadow-sm' : 'bg-blue-500 shadow-sm'}`} />
-              )}
-
-              <item.icon
-                className={cn(
-                  'w-5 h-5 transition-transform duration-200 group-hover:scale-110',
-                  active
-                    ? item.isOwnerVault ? 'text-slate-950' : 'text-white'
-                    : item.isOwnerVault
-                    ? 'text-amber-400'
-                    : item.highlight
-                    ? 'text-cyan-400'
-                    : 'text-slate-400 group-hover:text-white'
-                )}
-              />
-
-              {/* Floating Tooltip */}
-              <div className="absolute right-full mr-3.5 px-3 py-1.5 bg-[#0F172A] text-white text-xs font-bold rounded-xl whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-all duration-200 shadow-2xl border border-slate-700/90 z-50">
-                {item.label}
-                {item.isOwnerVault && (
-                  <span className="text-[10px] text-amber-300 mr-1 font-mono">(PIN)</span>
-                )}
-                {item.highlight && (
-                  <span className="text-[10px] text-purple-300 mr-1 font-normal">(AI)</span>
-                )}
-                {/* Pointer arrow */}
-                <span className="absolute left-full top-1/2 -translate-y-1/2 -ml-1 border-4 border-transparent border-l-[#0F172A]" />
-              </div>
-            </Component>
+              <SidebarNavButton item={item} active={active} />
             </React.Fragment>
           );
         })}
@@ -162,21 +243,22 @@ export default function BISidebar({ mobileOpen, onCloseMobile }) {
 
   return (
     <>
-      {/* Desktop Sidebar: Permanent Icons-Only Rail (72px) */}
+      {/* Desktop Sidebar: Floating Indigo-Violet Frosted Glass Dock (CodexRUI style) */}
       <aside
         className={cn(
-          'hidden lg:flex fixed top-0 right-0 h-screen w-[72px] flex-col items-center',
-          'bg-[#0B1528] border-l border-slate-800/90 z-30 shadow-2xl'
+          'hidden lg:flex fixed top-3 bottom-3 right-3 w-[72px] rounded-3xl flex-col items-center',
+          'bg-gradient-to-b from-[#4F46E5]/85 via-[#312E81]/88 to-[#1E1B4B]/92 backdrop-blur-2xl',
+          'border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_24px_60px_-15px_rgba(30,27,75,0.55)] z-30'
         )}
       >
         <SidebarContent />
       </aside>
 
-      {/* Mobile Drawer: Pure Icons-Only Rail with Backdrop */}
+      {/* Mobile Drawer: Frosted Indigo Glass Rail */}
       <aside
         className={cn(
-          'lg:hidden fixed top-0 right-0 h-screen w-[76px] flex flex-col items-center',
-          'bg-[#0B1528] border-l border-slate-800/90 z-50 shadow-2xl',
+          'lg:hidden fixed top-0 right-0 h-screen w-[78px] flex flex-col items-center',
+          'bg-gradient-to-b from-[#4338CA]/95 via-[#312E81]/95 to-[#1E1B4B]/98 backdrop-blur-2xl border-l border-white/20 z-50 shadow-2xl',
           'transition-transform duration-300',
           mobileOpen ? 'translate-x-0' : 'translate-x-full'
         )}

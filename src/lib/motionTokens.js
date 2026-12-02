@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 
 /**
  * Centralized precision motion tokens for Dora Cars BI.
@@ -79,19 +79,26 @@ export const bentoContainerVariants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: motionTokens.stagger.normal,
-      delayChildren: 0.02,
+      staggerChildren: 0.065,
+      delayChildren: 0.03,
     },
   },
 };
 
 export const bentoItemVariants = {
-  hidden: { opacity: 0, y: motionTokens.distance.enterY },
+  hidden: {
+    opacity: 0,
+    y: 18,
+    scale: 0.965,
+    filter: "blur(8px)",
+  },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
+    filter: "blur(0px)",
     transition: {
-      duration: motionTokens.duration.normal,
+      duration: 0.42,
       ease: ARCHITECTURAL_EASE,
     },
   },
@@ -100,20 +107,27 @@ export const bentoItemVariants = {
 export const tabPanelVariants = {
   initial: {
     opacity: 0,
-    clipPath: "inset(0 0 18px 0)",
-    y: 8,
+    y: 16,
+    scale: 0.975,
+    filter: "blur(8px)",
   },
   animate: {
     opacity: 1,
-    clipPath: "inset(0 0 0px 0)",
     y: 0,
-    transition: { duration: 0.34, ease: ARCHITECTURAL_EASE },
+    scale: 1,
+    filter: "blur(0px)",
+    transition: {
+      duration: 0.38,
+      ease: ARCHITECTURAL_EASE,
+      staggerChildren: 0.06,
+    },
   },
   exit: {
     opacity: 0,
-    clipPath: "inset(12px 0 0 0)",
-    y: -6,
-    transition: { duration: motionTokens.duration.instant, ease: ARCHITECTURAL_EASE },
+    y: -10,
+    scale: 0.985,
+    filter: "blur(6px)",
+    transition: { duration: 0.16, ease: ARCHITECTURAL_EASE },
   },
 };
 
@@ -193,5 +207,66 @@ export function CountUp({
     prefix,
     formatted,
     suffix
+  );
+}
+
+/**
+ * Spatial Glass Spotlight Card (CodexRUI v24/v57/v58 style):
+ * Tracks cursor position for 3D spring perspective tilt + radial specular sheen.
+ */
+export function GlassSpotlightCard({
+  children,
+  className = "",
+  glowColor = "rgba(129, 140, 248, 0.18)",
+  onClick,
+  ...rest
+}) {
+  const cardRef = useRef(null);
+  const [spot, setSpot] = useState({ x: 50, y: 50, active: false });
+  const rawRx = useMotionValue(0);
+  const rawRy = useMotionValue(0);
+  const rotateX = useSpring(rawRx, { stiffness: 320, damping: 26 });
+  const rotateY = useSpring(rawRy, { stiffness: 320, damping: 26 });
+
+  const handleMove = (e) => {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / (rect.width || 1);
+    const py = (e.clientY - rect.top) / (rect.height || 1);
+    setSpot({ x: px * 100, y: py * 100, active: true });
+    rawRx.set((0.5 - py) * 5);
+    rawRy.set((px - 0.5) * 5);
+  };
+
+  const handleLeave = () => {
+    setSpot((s) => ({ ...s, active: false }));
+    rawRx.set(0);
+    rawRy.set(0);
+  };
+
+  return React.createElement(
+    motion.div,
+    {
+      ref: cardRef,
+      onMouseMove: handleMove,
+      onMouseLeave: handleLeave,
+      onClick,
+      whileHover: { y: -3, scale: 1.01 },
+      whileTap: { scale: 0.99 },
+      style: { rotateX, rotateY, transformPerspective: 900 },
+      transition: { type: "spring", stiffness: 420, damping: 28 },
+      className: `relative overflow-hidden ${className}`,
+      ...rest,
+    },
+    React.createElement("div", {
+      "aria-hidden": true,
+      className: "pointer-events-none absolute inset-0 transition-opacity duration-300",
+      style: {
+        opacity: spot.active ? 1 : 0,
+        background: `radial-gradient(280px circle at ${spot.x}% ${spot.y}%, ${glowColor}, transparent 70%)`,
+      },
+    }),
+    children
   );
 }

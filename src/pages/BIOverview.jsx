@@ -301,10 +301,10 @@ export default function BIOverview() {
         />
       </motion.div>
       {/* 1. Unified Command Strip — Seamlessly Integrated with Selected Atmosphere */}
-      <header className={`border px-4 py-3 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}>
+      <header className={`rounded-3xl border px-4 sm:px-5 py-3.5 transition-[background-color,border-color,color] duration-300 ${theme.surfaceClass}`}>
         <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className={`flex h-10 w-10 shrink-0 items-center justify-center border p-1.5 ${theme.subSurfaceClass}`}>
+            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border p-1.5 ${theme.subSurfaceClass}`}>
               <img src={doraLogo} alt="درة السيارة" className="h-full w-full object-contain" />
             </div>
             <div>
@@ -312,7 +312,7 @@ export default function BIOverview() {
                 <h1 className="text-lg sm:text-xl font-black tracking-tight">
                   مركز القيادة التنفيذي — درة السيارة
                 </h1>
-                <span className="inline-flex items-center gap-1.5 border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-500">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400">
                   <LottiePulse size={13} />
                   AUDITED C-LEVEL
                 </span>
@@ -324,14 +324,14 @@ export default function BIOverview() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* 4-Mode Atmosphere Switcher (نهاري | ليلي | هيرو | زجاجي) */}
-            <div className={`inline-flex items-center border p-0.5 ${theme.subSurfaceClass}`}>
+            {/* 4-Mode Atmosphere Switcher */}
+            <div className={`inline-flex items-center rounded-2xl border p-1 ${theme.subSurfaceClass}`}>
               {Object.values(BI_THEMES).map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => setThemeId(t.id)}
-                  className={`px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-colors ${
                     themeId === t.id ? theme.activeTabBg : theme.inactiveTabText
                   }`}
                 >
@@ -341,7 +341,7 @@ export default function BIOverview() {
             </div>
 
             {/* Period Switcher */}
-            <div className={`flex items-center gap-0.5 border p-0.5 overflow-x-auto max-w-full ${theme.subSurfaceClass}`}>
+            <div className={`flex items-center gap-0.5 rounded-2xl border p-1 overflow-x-auto max-w-full ${theme.subSurfaceClass}`}>
               {periods?.slice(0, 4).map((p) => {
                 const isSelected = periodId === p.id;
                 return (
@@ -430,7 +430,7 @@ export default function BIOverview() {
       {!viewAllMode && (
         <nav
           aria-label="أقسام مركز القيادة"
-          className={`sticky top-2 z-30 flex items-center gap-1 overflow-x-auto border p-1 transition-[background-color,border-color] duration-300 ${theme.surfaceClass}`}
+          className={`sticky top-2 z-30 flex items-center gap-1 overflow-x-auto rounded-2xl border p-1.5 transition-[background-color,border-color] duration-300 ${theme.surfaceClass}`}
         >
           {COCKPIT_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -440,7 +440,7 @@ export default function BIOverview() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
+                className={`relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors ${
                   active ? (theme.id === "night" ? "text-[#050505]" : "text-white") : theme.inactiveTabText
                 }`}
               >
@@ -448,7 +448,7 @@ export default function BIOverview() {
                   <motion.span
                     layoutId="cockpit-tab-indicator"
                     transition={springs.tabPill}
-                    className={`absolute inset-0 ${theme.activeTabBg}`}
+                    className={`absolute inset-0 rounded-xl ${theme.activeTabBg}`}
                   />
                 )}
                 <Icon className="relative z-10 w-4 h-4" />
